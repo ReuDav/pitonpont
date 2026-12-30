@@ -67,6 +67,30 @@
       leiras: 'Súlyozott gráfban keresi a legrövidebb utakat a kiinduló csúcsból. Minden lépésben a legkisebb ismert távolságú csúcsot rögzíti, és frissíti a szomszédai távolságát. Az élek súlya nem lehet negatív.',
       bonyolultsag: 'Ezzel az egyszerű változattal O(V²); prioritási sorral O((V + E) log V).',
       kod: 'def dijkstra(graf, start):\n    tav = {csucs: float("inf") for csucs in graf}\n    tav[start] = 0\n    kesz = set()\n    while len(kesz) < len(graf):\n        u = min((c for c in graf if c not in kesz), key=lambda c: tav[c])\n        kesz.add(u)\n        for v, suly in graf[u].items():\n            if tav[u] + suly < tav[v]:\n                tav[v] = tav[u] + suly\n    return tav'
+    },
+    {
+      id: 'topologia', csoport: 'Gráf', nev: 'Topológiai rendezés', tipus: 'graf', nincsStart: true, futtat: function () { return A.topologia(); },
+      leiras: 'Irányított, kör nélküli gráf csúcsait rendezi sorba úgy, hogy minden nyíl kiindulója előbb álljon, mint a végpontja. Mindig azt a csúcsot vesszük ki, amelybe már nem mutat nyíl. Előfeltételek sorrendjének tervezésére való.',
+      bonyolultsag: 'O(V + E): minden csúcsot és élt egyszer néz meg.',
+      kod: 'def topologia(graf):\n    be = {csucs: 0 for csucs in graf}\n    for u in graf:\n        for v in graf[u]:\n            be[v] += 1\n    sor = [c for c in graf if be[c] == 0]\n    sorrend = []\n    while sor:\n        u = sor.pop(0)\n        sorrend.append(u)\n        for v in graf[u]:\n            be[v] -= 1\n            if be[v] == 0:\n                sor.append(v)\n    return sorrend\n\ngraf = {\n    "A": ["B", "C"], "B": ["D"], "C": ["D", "E"],\n    "D": ["F"], "E": ["F"], "F": [],\n}\nprint(topologia(graf))'
+    },
+    {
+      id: 'prim', csoport: 'Gráf', nev: 'Prim-algoritmus (feszítőfa)', tipus: 'graf', suly: true, futtat: function (l, cel, start) { return A.prim(start); },
+      leiras: 'Súlyozott gráfban minimális feszítőfát épít: az összes csúcsot a lehető legkisebb összsúllyal köti össze, kör nélkül. Mindig a fához legközelebb álló, legkönnyebb élt választja.',
+      bonyolultsag: 'Ezzel az egyszerű változattal O(V²); prioritási sorral O((V + E) log V).',
+      kod: 'def prim(graf, start):\n    fa = {start}\n    elek = []\n    while len(fa) < len(graf):\n        legjobb = None\n        for u in fa:\n            for v, suly in graf[u].items():\n                if v not in fa and (legjobb is None or suly < legjobb[2]):\n                    legjobb = (u, v, suly)\n        u, v, suly = legjobb\n        fa.add(v)\n        elek.append((u, v, suly))\n    return elek'
+    },
+    {
+      id: 'kruskal', csoport: 'Gráf', nev: 'Kruskal-algoritmus (feszítőfa)', tipus: 'graf', suly: true, nincsStart: true, futtat: function () { return A.kruskal(); },
+      leiras: 'Súlyozott gráfban minimális feszítőfát épít. Az éleket súly szerint növekvő sorrendben nézi, és egy élt akkor tesz be, ha nem zár be kört. Ha kör keletkezne, az élt kihagyja.',
+      bonyolultsag: 'Rendezés után O(E log E); a halmazok kezelésével majdnem lineáris.',
+      kod: 'def kruskal(csucsok, elek):\n    szulo = {c: c for c in csucsok}\n    def gyoker(c):\n        while szulo[c] != c:\n            c = szulo[c]\n        return c\n    fa = []\n    for u, v, suly in sorted(elek, key=lambda e: e[2]):\n        a, b = gyoker(u), gyoker(v)\n        if a != b:\n            szulo[a] = b\n            fa.append((u, v, suly))\n    return fa'
+    },
+    {
+      id: 'kiralynok', csoport: 'Visszalépés', nev: 'Visszalépéses keresés (4 királynő)', tipus: 'tabla', nincsStart: true, futtat: function () { return A.kiralynok(4); },
+      leiras: 'A 4×4-es táblára 4 királynőt teszünk úgy, hogy egyik se üsse a másikat: se sorban, se oszlopban, se átlósan. Sorról sorra próbálkozunk, és ha egy út zsákutcába vezet, visszalépünk, majd a következő oszlopot próbáljuk.',
+      bonyolultsag: 'Legrosszabb eset: sok próbálkozás. A visszalépés idejében eldobja a zsákutcákat.',
+      kod: 'def megoldasok(n):\n    tabla = [-1] * n\n    eredmeny = []\n    def jo(sor, oszlop):\n        for q in range(sor):\n            if tabla[q] == oszlop or abs(tabla[q] - oszlop) == sor - q:\n                return False\n        return True\n    def helyez(sor):\n        if sor == n:\n            eredmeny.append(tabla[:])\n            return\n        for oszlop in range(n):\n            if jo(sor, oszlop):\n                tabla[sor] = oszlop\n                helyez(sor + 1)\n                tabla[sor] = -1\n    helyez(0)\n    return eredmeny\n\nprint(megoldasok(4))'
     }
   ];
 
@@ -343,24 +367,61 @@
     return el;
   }
 
+  function azonosEl(a, b, x, y) { return (a === x && b === y) || (a === y && b === x); }
+
   function graf(step) {
     var G = A.GRAF;
+    var edges = step.edges || G.edges;
+    var iranyitott = !!step.iranyitott;
     var visited = step.visited || [];
     var frontier = step.frontier || [];
     var edge = step.edge || null;
+    var faElek = step.elek || [];
+    var kihagyott = step.elutasit || [];
     var aktu = step.current || null;
-    var svg = svgEl('svg', { viewBox: '0 0 480 290', class: 'vz-graf', role: 'img', 'aria-label': 'Gráf a bejárás állapotával' });
+    var R = 22;
+    var svg = svgEl('svg', { viewBox: '0 0 480 290', class: 'vz-graf', role: 'img', 'aria-label': 'Gráf az algoritmus állapotával' });
 
-    G.edges.forEach(function (e) {
+    edges.forEach(function (e) {
       var p1 = GRAF_POZ[e[0]];
       var p2 = GRAF_POZ[e[1]];
-      var aktiv = edge && ((edge[0] === e[0] && edge[1] === e[1]) || (edge[0] === e[1] && edge[1] === e[0]));
+      var x1 = p1[0];
+      var y1 = p1[1];
+      var x2 = p2[0];
+      var y2 = p2[1];
+      var ux = 0;
+      var uy = 0;
+      if (iranyitott) {
+        var dx = x2 - x1;
+        var dy = y2 - y1;
+        var hossz = Math.sqrt(dx * dx + dy * dy) || 1;
+        ux = dx / hossz;
+        uy = dy / hossz;
+        x1 = x1 + ux * R;
+        y1 = y1 + uy * R;
+        x2 = x2 - ux * (R + 4);
+        y2 = y2 - uy * (R + 4);
+      }
+      var aktiv = edge && azonosEl(edge[0], edge[1], e[0], e[1]);
+      var fae = !iranyitott && faElek.some(function (f) { return azonosEl(f[0], f[1], e[0], e[1]); });
+      var kihagy = !iranyitott && kihagyott.some(function (f) { return azonosEl(f[0], f[1], e[0], e[1]); });
       var line = svgEl('line', {
-        x1: p1[0], y1: p1[1], x2: p2[0], y2: p2[1],
-        class: 'vz-el' + (aktiv ? ' is-aktiv' : '')
+        x1: x1, y1: y1, x2: x2, y2: y2,
+        class: 'vz-el' + (aktiv ? ' is-aktiv' : '') + (fae ? ' is-fa' : '') + (kihagy ? ' is-elutasit' : '')
       });
       svg.appendChild(line);
-      if (state.algo && state.algo.id === 'dijkstra') {
+      if (iranyitott) {
+        var bx = x2 - ux * 9;
+        var by = y2 - uy * 9;
+        var px = -uy * 4.5;
+        var py = ux * 4.5;
+        var nyil = svgEl('polygon', {
+          points: x2 + ',' + y2 + ' ' + (bx + px) + ',' + (by + py) + ' ' + (bx - px) + ',' + (by - py),
+          class: 'vz-nyil-fej' + (aktiv ? ' is-aktiv' : '')
+        });
+        svg.appendChild(nyil);
+      }
+      if (state.algo && state.algo.suly && e[2] !== undefined) {
         var mx = (p1[0] + p2[0]) / 2;
         var my = (p1[1] + p2[1]) / 2;
         var w = svgEl('text', { x: mx, y: my - 4, class: 'vz-suly', 'text-anchor': 'middle' });
@@ -376,7 +437,7 @@
       if (frontier.indexOf(n) !== -1) { osztaly += ' is-sorban'; }
       if (n === aktu) { osztaly += ' is-aktiv'; }
       var g = svgEl('g', { class: osztaly });
-      g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: 22 }));
+      g.appendChild(svgEl('circle', { cx: p[0], cy: p[1], r: R }));
       var t = svgEl('text', { x: p[0], y: p[1] + 5, 'text-anchor': 'middle', class: 'vz-csucs-betű' });
       t.textContent = n;
       g.appendChild(t);
@@ -386,11 +447,54 @@
         dt.textContent = d === Infinity ? '∞' : String(d);
         g.appendChild(dt);
       }
+      if (state.algo && state.algo.id === 'topologia' && step.fok) {
+        var ft = svgEl('text', { x: p[0], y: p[1] + 40, 'text-anchor': 'middle', class: 'vz-tavolsag' });
+        ft.textContent = 'be: ' + step.fok[n];
+        g.appendChild(ft);
+      }
       svg.appendChild(g);
     });
 
     vizEl.textContent = '';
     vizEl.appendChild(svg);
+  }
+
+  /* ---------- Rajzolás: tábla (visszalépéses keresés) ---------- */
+
+  function tabla(step) {
+    var n = step.tabla || 4;
+    var k = step.kiralynok || [];
+    var akt = step.aktualis || null;
+    var tamadok = step.tamadok || [];
+    function tartalmaz(lista, r, c) {
+      return lista.some(function (x) { return x[0] === r && x[1] === c; });
+    }
+    var wrap = document.createElement('div');
+    wrap.className = 'vz-tabla-wrap';
+    var racs = document.createElement('div');
+    racs.className = 'vz-tabla';
+    racs.style.setProperty('--n', String(n));
+    racs.setAttribute('role', 'img');
+    racs.setAttribute('aria-label', step.text || 'Királynők a táblán');
+    for (var r = 0; r < n; r++) {
+      for (var c = 0; c < n; c++) {
+        var cella = document.createElement('div');
+        var cls = 'vz-cella' + ((r + c) % 2 ? ' is-sotet' : '');
+        var kiralyno = k[r] === c;
+        var proba = akt && akt[0] === r && akt[1] === c;
+        if (kiralyno) { cls += ' is-kiralyno'; }
+        if (proba && step.utkozes) { cls += ' is-utkozes'; }
+        if (proba && !step.utkozes && !kiralyno) { cls += ' is-proba'; }
+        if (tartalmaz(tamadok, r, c)) { cls += ' is-tamado'; }
+        cella.className = cls;
+        cella.setAttribute('aria-hidden', 'true');
+        if (kiralyno) { cella.textContent = '♛'; }
+        racs.appendChild(cella);
+      }
+    }
+    wrap.appendChild(racs);
+    vizEl.textContent = '';
+    vizEl.appendChild(wrap);
   }
 
   /* ---------- Rajzolás: lépés, magyarázat, napló ---------- */
@@ -401,7 +505,7 @@
     var step = state.steps[state.idx] || state.steps[0];
     if (!step) { return; }
 
-    if (state.algo.tipus === 'graf') { graf(step); } else { oszlopok(step); }
+    if (state.algo.tipus === 'graf') { graf(step); } else if (step.tabla) { tabla(step); } else { oszlopok(step); }
 
     if (magyarazatEl) { magyarazatEl.textContent = step.text || ''; }
     if (lepesszamEl) { lepesszamEl.textContent = (state.idx + 1) + ' / ' + total + ' lépés'; }
@@ -446,7 +550,7 @@
     if (kodEl) { kodEl.textContent = algo.kod; }
     if (listaPanel) { listaPanel.hidden = algo.tipus !== 'lista'; }
     if (celPanel) { celPanel.hidden = !algo.cel; }
-    if (startPanel) { startPanel.hidden = algo.tipus !== 'graf'; }
+    if (startPanel) { startPanel.hidden = algo.tipus !== 'graf' || !!algo.nincsStart; }
     if (statuszEl) { statuszEl.textContent = ''; }
     if (algo.cel) { celOpciok(); }
     szamolLepesek();

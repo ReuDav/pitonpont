@@ -231,6 +231,12 @@
   transition: stroke var(--dur-fast) var(--ease-out), stroke-width var(--dur-fast) var(--ease-out);
 }
 .vz-el.is-aktiv { stroke: var(--blue); stroke-width: 4; }
+.vz-el.is-fa { stroke: var(--ok); stroke-width: 3.5; }
+.vz-el.is-aktiv.is-fa { stroke: var(--blue); }
+.vz-el.is-elutasit { stroke: var(--bad); stroke-width: 2.5; stroke-dasharray: 5 4; }
+.vz-el.is-aktiv.is-elutasit { stroke: var(--blue); }
+.vz-nyil-fej { fill: var(--border-strong); transition: fill var(--dur-fast) var(--ease-out); }
+.vz-nyil-fej.is-aktiv { fill: var(--blue); }
 .vz-suly {
   fill: var(--muted);
   font-family: var(--mono);
@@ -260,6 +266,36 @@
   font-size: 12px;
   font-weight: 700;
 }
+
+/* ---------- Tábla (visszalépéses keresés) ---------- */
+.vz-tabla-wrap { display: flex; justify-content: center; padding: 4px 0; }
+.vz-tabla {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 6px;
+  width: min(100%, 300px);
+}
+.vz-cella {
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  color: #fff;
+  font-size: clamp(1.2rem, 4vw, 1.7rem);
+  line-height: 1;
+  transition: background-color var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
+}
+.vz-cella.is-sotet { background: var(--surface-alt); }
+.vz-cella.is-kiralyno { background: var(--blue); border-color: var(--blue-dark); }
+.vz-cella.is-kiralyno.is-sotet { background: var(--blue-dark); }
+.vz-cella.is-proba { border: 2px dashed var(--blue); background: var(--surface-alt); }
+.vz-cella.is-proba::after { content: '♛'; color: var(--blue); opacity: .45; }
+.vz-cella.is-utkozes { border: 2px solid var(--bad); background: var(--bad-bg); }
+.vz-cella.is-utkozes::after { content: '♛'; color: var(--bad); opacity: .55; }
+.vz-cella.is-tamado { box-shadow: 0 0 0 3px rgb(255 212 59 / .75); }
 
 /* ---------- Folyamatjelző és vezérlők ---------- */
 .vz-folyamat-sav {
@@ -372,5 +408,7 @@
   .vz-bar-torzs,
   .vz-folyamat-sav span,
   .vz-csucs circle,
+  .vz-cella,
+  .vz-nyil-fej,
   .vz-el { transition: none; }
 }

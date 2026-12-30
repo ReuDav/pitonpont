@@ -16,6 +16,12 @@
     ]
   };
 
+  /* Irányított, kör nélküli gráf a topológiai rendezéshez. Minden él [honnan, hova]. */
+  var GRAF_IRANY = {
+    nodes: GRAF.nodes,
+    edges: [['A', 'B'], ['A', 'C'], ['B', 'D'], ['C', 'D'], ['C', 'E'], ['D', 'F'], ['E', 'F']]
+  };
+
   function fmt(a) { return '[' + a.join(', ') + ']'; }
   function fmtTav(d) { return d === Infinity ? '∞' : String(d); }
   function masolat(lista) { return lista.slice(); }
@@ -89,7 +95,7 @@
         var t = a[j - 1]; a[j - 1] = a[j]; a[j] = t;
         steps.push({
           a: masolat(a), swap: [j - 1, j],
-          text: 'A(z) ' + a[j] + ' kisebb, mint a(z) ' + a[j + 1] + ', ezért helyet cserélnek. A lista most ' + fmt(a) + '.'
+          text: 'A(z) ' + a[j - 1] + ' kisebb, mint a(z) ' + a[j] + ', ezért helyet cserélnek. A lista most ' + fmt(a) + '.'
         });
         j--;
       }
@@ -340,8 +346,206 @@
     return steps;
   }
 
+  /* ---------- Gráf: topológiai rendezés (irányított gráf bejárása) ---------- */
+  function topologia() {
+    var nodes = GRAF_IRANY.nodes;
+    var edges = GRAF_IRANY.edges;
+    var steps = [];
+    var fok = {};
+    var kiment = {};
+    nodes.forEach(function (n) { fok[n] = 0; kiment[n] = []; });
+    edges.forEach(function (e) { kiment[e[0]].push(e[1]); fok[e[1]] += 1; });
+    var sor = nodes.filter(function (n) { return fok[n] === 0; });
+    var sorrend = [];
+    function fokSzoveg() {
+      return nodes.map(function (n) { return n + ': ' + fok[n]; }).join(', ');
+    }
+    steps.push({
+      edges: edges, iranyitott: true, visited: [], frontier: sor.slice(), current: null, fok: Object.assign({}, fok),
+      text: 'Kezdés: a nyilak azt mutatják, melyik csúcsnak melyik az előfeltétele (A → B: A-nak előbb kell jönnie, mint B). A bejövő élek száma: ' + fokSzoveg() + '. Azok a csúcsok jöhetnek elsőként, amelyekbe nem mutat nyíl: ' + sor.join(', ') + '.'
+    });
+    while (sor.length) {
+      var u = sor.shift();
+      sorrend.push(u);
+      steps.push({
+        edges: edges, iranyitott: true, visited: sorrend.slice(), frontier: sor.slice(), current: u, fok: Object.assign({}, fok),
+        text: 'Kivesszük a sorból a(z) ' + u + ' csúcsot, és beírjuk a sorrendbe: ' + sorrend.join(' → ') + '. Most a belőle kiinduló élek végpontjainál csökkentjük a bejövő élek számát.'
+      });
+      for (var i = 0; i < kiment[u].length; i++) {
+        var v = kiment[u][i];
+        fok[v] -= 1;
+        var nulla = fok[v] === 0;
+        if (nulla) { sor.push(v); }
+        steps.push({
+          edges: edges, iranyitott: true, visited: sorrend.slice(), frontier: sor.slice(), current: u, edge: [u, v], fok: Object.assign({}, fok),
+          text: u + ' → ' + v + ': ' + v + ' bejövő éleinek száma most ' + fok[v] + '. ' +
+            (nulla ? 'Nulla lett, ezért ' + v + ' bekerül a sorba.' : 'Még nem nulla, ezért várunk vele: előbb más előfeltételének is teljesülnie kell.')
+        });
+      }
+    }
+    steps.push({
+      edges: edges, iranyitott: true, visited: sorrend.slice(), frontier: [], fok: Object.assign({}, fok),
+      text: 'Kész! Egy lehetséges sorrend, amelyben minden él kiindulója előbb áll, mint a végpontja: ' + sorrend.join(' → ') + '.'
+    });
+    return steps;
+  }
+
+  /* ---------- Gráf: Prim-algoritmus (minimális feszítőfa) ---------- */
+  function prim(start) {
+    var sz = szomszedok();
+    start = sz[start] ? start : GRAF.nodes[0];
+    var steps = [];
+    var fa = [start];
+    var elek = [];
+    var ossz = 0;
+    steps.push({
+      visited: fa.slice(), current: start, elek: [],
+      text: 'Kezdés: a feszítőfát a(z) ' + start + ' csúcsból építjük. Minden lépésben a fába tartozó csúcsokból a legkisebb súlyú olyan élt választjuk, amelynek másik vége még nincs a fában.'
+    });
+    while (fa.length < GRAF.nodes.length) {
+      var jeloltek = [];
+      var legjobb = null;
+      GRAF.nodes.forEach(function (u) {
+        if (fa.indexOf(u) === -1) { return; }
+        sz[u].forEach(function (s) {
+          if (fa.indexOf(s.csucs) !== -1) { return; }
+          jeloltek.push(u + '–' + s.csucs + ' (' + s.suly + ')');
+          if (legjobb === null || s.suly < legjobb.suly) { legjobb = { u: u, v: s.csucs, suly: s.suly }; }
+        });
+      });
+      if (!legjobb) { break; }
+      steps.push({
+        visited: fa.slice(), current: legjobb.u, edge: [legjobb.u, legjobb.v], elek: elek.slice(), frontier: [legjobb.v],
+        text: 'A fából kivezető élek: ' + jeloltek.join(', ') + '. A legkönnyebb: ' + legjobb.u + '–' + legjobb.v + ' (' + legjobb.suly + '). Ezért ezt vesszük.'
+      });
+      fa.push(legjobb.v);
+      elek.push([legjobb.u, legjobb.v]);
+      ossz += legjobb.suly;
+      steps.push({
+        visited: fa.slice(), current: legjobb.v, edge: [legjobb.u, legjobb.v], elek: elek.slice(),
+        text: legjobb.v + ' bekerül a fába a(z) ' + legjobb.u + '–' + legjobb.v + ' éllel (súly ' + legjobb.suly + '). A fa csúcsai: ' + fa.join(', ') + '. Eddigi összsúly: ' + ossz + '.'
+      });
+    }
+    steps.push({
+      visited: fa.slice(), elek: elek.slice(),
+      text: 'Kész! A minimális feszítőfa élei: ' + elek.map(function (e) { return e[0] + '–' + e[1]; }).join(', ') + '. Összsúly: ' + ossz + '. Minden csúcsot összeköt, és nincs benne kör.'
+    });
+    return steps;
+  }
+
+  /* ---------- Gráf: Kruskal-algoritmus (minimális feszítőfa) ---------- */
+  function kruskal() {
+    var steps = [];
+    var sorrend = GRAF.edges.slice().sort(function (x, y) { return x[2] - y[2]; });
+    var szulo = {};
+    GRAF.nodes.forEach(function (n) { szulo[n] = n; });
+    function gyoker(n) {
+      while (szulo[n] !== n) { n = szulo[n]; }
+      return n;
+    }
+    var fa = [];
+    var kihagyott = [];
+    var ossz = 0;
+    steps.push({
+      visited: [], elek: [],
+      text: 'Kezdés: az éleket súly szerint növekvő sorrendbe tesszük: ' + sorrend.map(function (e) { return e[0] + '–' + e[1] + ' (' + e[2] + ')'; }).join(', ') + '. Ebben a sorrendben vizsgáljuk őket, és egy élt akkor teszünk be a feszítőfába, ha nem zár be kört.'
+    });
+    for (var i = 0; i < sorrend.length; i++) {
+      var e = sorrend[i];
+      var a = gyoker(e[0]);
+      var b = gyoker(e[1]);
+      if (a !== b) {
+        szulo[a] = b;
+        fa.push([e[0], e[1]]);
+        ossz += e[2];
+        steps.push({
+          visited: [], elek: fa.slice(), edge: [e[0], e[1]], elutasit: kihagyott.slice(),
+          text: 'Vizsgáld a(z) ' + e[0] + '–' + e[1] + ' élt (súly ' + e[2] + '). A két vége még külön áll, ezért nem zár be kört: bekerül a fába. Eddigi összsúly: ' + ossz + '.'
+        });
+      } else {
+        kihagyott.push([e[0], e[1]]);
+        steps.push({
+          visited: [], elek: fa.slice(), edge: [e[0], e[1]], elutasit: kihagyott.slice(),
+          text: 'Vizsgáld a(z) ' + e[0] + '–' + e[1] + ' élt (súly ' + e[2] + '). A két vége már össze van kötve, ezért ez az él kört zárna be: kihagyjuk.'
+        });
+      }
+    }
+    steps.push({
+      visited: [], elek: fa.slice(), elutasit: kihagyott.slice(),
+      text: 'Kész! A minimális feszítőfa élei: ' + fa.map(function (e) { return e[0] + '–' + e[1]; }).join(', ') + '. Összsúly: ' + ossz + '. Minden csúcsot összeköt, és nincs benne kör.'
+    });
+    return steps;
+  }
+
+  /* ---------- Visszalépéses keresés: 4 királynő ---------- */
+  function kiralynok(n) {
+    n = n || 4;
+    var steps = [];
+    var k = [];
+    for (var r = 0; r < n; r++) { k.push(-1); }
+    function tamadok(sor, oszlop) {
+      var lista = [];
+      for (var q = 0; q < sor; q++) {
+        if (k[q] === -1) { continue; }
+        if (k[q] === oszlop || Math.abs(k[q] - oszlop) === Math.abs(q - sor)) { lista.push(q); }
+      }
+      return lista;
+    }
+    steps.push({
+      tabla: n, kiralynok: k.slice(),
+      text: 'Kezdés: ' + n + ' királynőt kell a ' + n + '×' + n + '-es táblára tenni úgy, hogy egyik se üsse a másikat: se egy sorban, se egy oszlopban, se átlósan. Soronként haladunk, minden sorba egy királynőt teszünk. Ha egy sorban nincs jó hely, visszalépünk az előző sorhoz.'
+    });
+    function helyez(sor) {
+      if (sor === n) {
+        steps.push({
+          tabla: n, kiralynok: k.slice(), kesz: true,
+          text: 'Kész! Megvan a megoldás: ' + k.map(function (c, i) { return (i + 1) + '. sor: ' + (c + 1) + '. oszlop'; }).join(', ') + '. Egyik királynő sem üti a másikat.'
+        });
+        return true;
+      }
+      for (var oszlop = 0; oszlop < n; oszlop++) {
+        steps.push({
+          tabla: n, kiralynok: k.slice(), aktualis: [sor, oszlop],
+          text: 'Próba: a(z) ' + (sor + 1) + '. sorba a(z) ' + (oszlop + 1) + '. oszlopot nézzük meg. Ütésben van-e valamelyik korábbi királynőtől?'
+        });
+        var tam = tamadok(sor, oszlop);
+        if (tam.length) {
+          steps.push({
+            tabla: n, kiralynok: k.slice(), aktualis: [sor, oszlop], utkozes: true,
+            tamadok: tam.map(function (q) { return [q, k[q]]; }),
+            text: 'Ütközés: a(z) ' + (sor + 1) + '. sor ' + (oszlop + 1) + '. oszlopa nem jó. ' +
+              tam.map(function (q) { return 'A(z) ' + (q + 1) + '. sor királynője (' + (k[q] + 1) + '. oszlop) támadja. '; }).join('') +
+              'Ezt az oszlopot kihagyjuk.'
+          });
+          continue;
+        }
+        k[sor] = oszlop;
+        steps.push({
+          tabla: n, kiralynok: k.slice(), aktualis: [sor, oszlop],
+          text: 'Nincs ütközés, ezért a(z) ' + (sor + 1) + '. sor királynője a(z) ' + (oszlop + 1) + '. oszlopba kerül. Jöhet a következő sor.'
+        });
+        if (helyez(sor + 1)) { return true; }
+        k[sor] = -1;
+        steps.push({
+          tabla: n, kiralynok: k.slice(), aktualis: [sor, oszlop],
+          text: 'Visszalépés: a(z) ' + (sor + 1) + '. sor ' + (oszlop + 1) + '. oszlopából nem vezet út a megoldáshoz. Levesszük innen a királynőt, és a következő oszlopot próbáljuk.'
+        });
+      }
+      if (sor > 0) {
+        steps.push({
+          tabla: n, kiralynok: k.slice(),
+          text: 'A(z) ' + (sor + 1) + '. sor minden oszlopát kipróbáltuk, egyik sem jó. Visszalépünk a(z) ' + sor + '. sorhoz.'
+        });
+      }
+      return false;
+    }
+    helyez(0);
+    return steps;
+  }
+
   var api = {
     GRAF: GRAF,
+    GRAF_IRANY: GRAF_IRANY,
     buborek: buborek,
     beszuras: beszuras,
     kivalasztas: kivalasztas,
@@ -350,7 +554,11 @@
     bineresKereses: bineresKereses,
     bfs: bfs,
     dfs: dfs,
-    dijkstra: dijkstra
+    dijkstra: dijkstra,
+    topologia: topologia,
+    prim: prim,
+    kruskal: kruskal,
+    kiralynok: kiralynok
   };
   if (typeof window !== 'undefined') { window.PitonVizAlg = api; }
   if (typeof module !== 'undefined' && module.exports) { module.exports = api; }
