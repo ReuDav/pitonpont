@@ -1,0 +1,5 @@
+Anna;9/A;4.6
+Bence;10/B;3.8
+Csilla;9/A;4.9
+Dávid;11/C;3.1
+Emma;10/B;4.2

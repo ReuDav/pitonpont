@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Python fordító és debugger – futtasd a kódot a böngésződben | PitonPont</title>
+<meta name="description" content="PitonPont Python fordító: futtasd a kódot a böngésződben, magyarul elmagyarázott hibákkal, soronkénti debuggerrel és alap modulokkal, köztük a numpy-val.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://pithon.hu/fordito">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="PitonPont">
+<meta property="og:locale" content="hu_HU">
+<meta property="og:title" content="Python fordító és debugger | PitonPont">
+<meta property="og:description" content="Írd meg a kódot, futtasd a böngésződben, és ha hiba van, magyarul elmagyarázzuk. Debugger módban sorról sorra látod a változókat.">
+<meta name="theme-color" content="#F4F8FB">
+<script src="theme.js"></script>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="fordito.css">
+</head>
+<body>
+<a class="skip-link" href="#fordito">Ugrás a fordítóra</a>
+
+<header class="site-header" id="top">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html" aria-label="PitonPont – főoldal">
+      <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+        <rect width="40" height="40" rx="11" fill="#3776AB"/>
+        <path d="M12 26c0-4.2 3.2-6.4 7.6-6.4S27 17.4 27 13" fill="none" stroke="#FFD43B" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="27.4" cy="12.4" r="2.5" fill="#FFD43B"/>
+      </svg>
+      <span class="brand-name">Piton<span>Pont</span></span>
+    </a>
+
+    <button type="button" class="theme-toggle" data-theme-toggle aria-label="Téma váltása">
+      <svg class="theme-ico theme-ico-system" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 0 0 16z" fill="currentColor" stroke="none"/></svg>
+      <svg class="theme-ico theme-ico-light" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      <svg class="theme-ico theme-ico-dark" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/></svg>
+    </button>
+
+    <button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-nav">
+      <span class="sr-only">Menü megnyitása</span>
+      <svg class="nav-ico-open" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <svg class="nav-ico-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+
+    <nav id="site-nav" class="site-nav" aria-label="Fő navigáció">
+      <a href="index.html#tananyag">Tanulóösvény</a>
+      <a href="index.html#kviz">Kvíz</a>
+      <a href="index.html#peldatar">Példatár</a>
+      <a href="kihivas.html">Kihívás</a>
+      <a href="fordito.html" aria-current="page">Fordító</a>
+      <a href="vizualizator.html">Vizualizátor</a>
+    </nav>
+  </div>
+</header>
+
+<main id="tartalom">
+
+  <section class="fd-hero" aria-labelledby="fordito-title">
+    <div class="wrap">
+      <p class="kicker">Python fordító</p>
+      <h1 id="fordito-title">Írd meg, futtasd, <span class="hl">és értsd meg!</span></h1>
+      <p class="lede">A kód a böngésződben fut. Ha hiba van, magyarul elmagyarázzuk; Debugger módban pedig sorról sorra látod, hogyan változnak a változók. Használhatod a <code>math</code>, a <code>random</code> és a <code>numpy</code> modult is.</p>
+    </div>
+  </section>
+
+  <section class="section fd-section" id="fordito" aria-labelledby="fd-editor-title">
+    <div class="wrap">
+      <h2 id="fd-editor-title" class="sr-only">Python szerkesztő</h2>
+
+      <div class="fd-layout">
+        <div class="fd-main">
+          <div class="fd-editor">
+            <div class="fd-editor-head">
+              <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="code-file">program.py</span>
+              <span class="fd-editor-lang">Python 3 · a böngésződben fut</span>
+            </div>
+            <div class="fd-code">
+              <div class="fd-gutter" id="fd-gutter" aria-hidden="true"></div>
+              <div class="fd-input">
+                <div class="fd-line-hl" id="fd-line-hl" aria-hidden="true" hidden></div>
+                <textarea id="fd-code" class="fd-textarea" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="18" aria-label="A Python kód" placeholder="# Írd ide a Python kódod..."></textarea>
+              </div>
+            </div>
+            <div class="fd-editor-foot">
+              <span>Tab: 4 szóköz behúzás · Kiegészítés: írj 2 betűt vagy nyomd meg a Ctrl+Space-t</span>
+              <span>A kód a böngésződben fut, nem kerül fel a szerverre.</span>
+            </div>
+          </div>
+
+          <div class="fd-actions">
+            <button type="button" class="btn btn-primary" id="fd-run">Futtatás</button>
+            <button type="button" class="btn btn-ghost" id="fd-debug">Debugger</button>
+            <label class="fd-example">
+              <span class="sr-only">Példaprogram betöltése</span>
+              <select id="fd-examples" aria-label="Példaprogram betöltése"></select>
+            </label>
+          </div>
+          <div class="fd-quick-examples" aria-label="Gyors példák">
+            <button type="button" class="fd-chip" id="fd-more-examples" aria-expanded="false" aria-controls="fd-example-list">További példák</button>
+            <button type="button" class="fd-chip" data-example="math-random">math + random demó</button>
+            <button type="button" class="fd-chip" data-example="jatekos-osszeg">Ágazati: fájl + összegzés</button>
+            <button type="button" class="fd-chip" data-example="tanulo-osztaly">Ágazati: osztály</button>
+          </div>
+          <div class="fd-example-list" id="fd-example-list" hidden></div>
+          <p class="fd-status" id="fd-status" role="status" aria-live="polite">A Python motor betöltése…</p>
+          <div class="fd-progress" id="fd-progress" role="progressbar" aria-label="Futtatás folyamatban" hidden><span></span></div>
+
+          <div class="fd-panel fd-stdin-panel">
+            <label class="fd-panel-head fd-stdin-label" for="fd-stdin">Bemenet az input() számára</label>
+            <textarea id="fd-stdin" class="fd-stdin" rows="2" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" aria-label="Bemenet az input() számára, soronként egy válasz" placeholder="Soronként egy válasz, például:&#10;Anna&#10;25"></textarea>
+          </div>
+        </div>
+
+        <div class="fd-side">
+          <div class="fd-panel">
+            <div class="fd-panel-head"><span>Kimenet</span></div>
+            <pre class="fd-output" id="fd-output" aria-live="polite"></pre>
+            <div class="fd-live-input" id="fd-live-input" hidden>
+              <div class="fd-live-tip" id="fd-live-tip" hidden>
+                <p><strong>Most te jössz!</strong> A program az <code>input()</code> hívásnál megáll, és addig vár, amíg válaszolsz. Írd be a választ a lenti mezőbe, majd nyomj <strong>Entert</strong> (vagy kattints a Küldésre). Ha üresen hagyod, a program üres sort kap.</p>
+                <label class="fd-live-tip-check"><input type="checkbox" id="fd-live-tip-check"> Ne mutasd újra 1 évig</label>
+                <button type="button" class="fd-live-tip-close" id="fd-live-tip-close" aria-label="Tipp bezárása">×</button>
+              </div>
+              <p class="fd-live-wait"><span class="fd-live-dot" aria-hidden="true"></span>A program bemenetre vár – írd be a választ, majd nyomj Entert!</p>
+              <div class="fd-live-row">
+                <span class="fd-live-caret" aria-hidden="true">›</span>
+                <input type="text" id="fd-live-field" class="fd-live-field" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" aria-label="Válasz a program input() hívására. Írd be, majd nyomj Entert." placeholder="Írd be a választ, majd Enter…">
+                <button type="button" class="fd-live-send" id="fd-live-send">Küldés</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="fd-panel fd-error" id="fd-error" hidden>
+            <div class="fd-panel-head"><span>Magyarázat</span></div>
+            <div class="fd-error-body" id="fd-error-body" aria-live="polite"></div>
+          </div>
+
+          <div class="fd-panel fd-debug-panel" id="fd-debug-panel" hidden>
+            <div class="fd-panel-head">
+              <span>Debugger</span>
+              <span class="fd-dbg-count" id="fd-dbg-count" aria-live="polite"></span>
+            </div>
+            <div class="fd-dbg-body">
+              <div class="fd-dbg-controls">
+                <button type="button" class="btn btn-ghost btn-small" id="fd-dbg-prev">← Előző</button>
+                <button type="button" class="btn btn-primary btn-small" id="fd-dbg-next">Következő →</button>
+                <button type="button" class="btn btn-ghost btn-small" id="fd-dbg-end">Ugrás a végére</button>
+              </div>
+              <p class="fd-dbg-where" id="fd-dbg-where"></p>
+              <p class="fd-dbg-line" id="fd-dbg-line"></p>
+
+              <h3 class="fd-dbg-sub">Változók ebben a lépésben</h3>
+              <div class="fd-vars-wrap">
+                <table class="fd-vars">
+                  <thead>
+                    <tr><th scope="col">Változó</th><th scope="col">Érték</th><th scope="col">Típus</th></tr>
+                  </thead>
+                  <tbody id="fd-dbg-vars"></tbody>
+                </table>
+                <p class="fd-vars-empty" id="fd-dbg-vars-empty" hidden>Ebben a lépésben még nincs megjeleníthető változó.</p>
+              </div>
+
+              <h3 class="fd-dbg-sub">Kimenet eddig</h3>
+              <pre class="fd-output fd-dbg-output" id="fd-dbg-output"></pre>
+
+              <p class="fd-dbg-note" id="fd-dbg-note" hidden></p>
+            </div>
+          </div>
+
+          <div class="fd-panel fd-help">
+            <div class="fd-panel-head"><span>Hogyan működik?</span></div>
+            <div class="fd-help-body">
+              <ul>
+                <li><strong>Futtatás:</strong> lefuttatja a kódot. Ha hiba van, magyarul elmagyarázzuk, melyik sorban és miért.</li>
+                <li><strong>Debugger:</strong> sorról sorra végigvezet, és megmutatja, melyik változó milyen értéket vesz fel. A nyilakkal is lapozhatsz.</li>
+                <li><strong>Modulok:</strong> a Python beépített moduljai (pl. <code>math</code>, <code>random</code>, <code>statistics</code>, <code>datetime</code>) és a <code>numpy</code> használhatók: <code>import numpy as np</code>.</li>
+                <li><strong>input():</strong> a válaszokat a Bemenet mezőből olvassa be, soronként egyet. Ha a mező üres vagy elfogy, a program megáll, és a Kimenet alatt megjelenő mezőben válaszolhatsz: írd be, majd nyomj Entert – addig nem megy tovább.</li>
+                <li><strong>Fájlok:</strong> előre feltöltött adatfájlok várnak az <code>adatok/</code> mappában: <code>jatekosok.txt</code>, <code>memek.txt</code>, <code>bolt.csv</code>, <code>tanulok.txt</code>. Olvasd így: <code>with open("adatok/jatekosok.txt", encoding="utf-8") as f:</code></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-band" aria-labelledby="fd-cta-title">
+    <div class="wrap cta-inner">
+      <div>
+        <h2 id="fd-cta-title">Készen állsz a következő lépésre?</h2>
+        <p>Gyakorolj a 229 kihívásfeladattal – köztük az ágazati alapvizsga feladatokkal –, vagy ismételd át a fejezeteket.</p>
+      </div>
+      <div class="cta-actions">
+        <a class="btn btn-yellow" href="kihivas.html">Irány a kihívás</a>
+        <a class="cta-link" href="index.html#tananyag">Vissza a tananyaghoz <span aria-hidden="true">→</span></a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="index.html" aria-label="PitonPont – főoldal">
+        <svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
+          <rect width="40" height="40" rx="11" fill="#3776AB"/>
+          <path d="M12 26c0-4.2 3.2-6.4 7.6-6.4S27 17.4 27 13" fill="none" stroke="#FFD43B" stroke-width="4" stroke-linecap="round"/>
+          <circle cx="27.4" cy="12.4" r="2.5" fill="#FFD43B"/>
+        </svg>
+        <span class="brand-name">Piton<span>Pont</span></span>
+      </a>
+      <p>Python oktatóoldal kezdőknek. A fordító a böngésződben fut, a nyílt forráskódú <a href="vendor/pyodide/LICENSE">Pyodide motorral</a>.</p>
+      <p class="footer-credit">A kód nem kerül fel a szerverre: a futtatás a saját gépeden, a böngészőben történik.</p>
+    </div>
+
+    <nav class="footer-nav" aria-label="Lábléc navigáció">
+      <h2>Oldalak</h2>
+      <a href="index.html#tananyag">Tanulóösvény</a>
+      <a href="index.html#kviz">Kvíz</a>
+      <a href="index.html#peldatar">Példatár</a>
+      <a href="kihivas.html">Kihívás</a>
+      <a href="fordito.html" aria-current="page">Fordító</a>
+      <a href="vizualizator.html">Vizualizátor</a>
+    </nav>
+  </div>
+  <div class="wrap footer-bottom">
+    <p>© 2026 PitonPont</p>
+    <a href="#top">Vissza a tetejére ↑</a>
+  </div>
+</footer>
+
+<script src="pulzus.js"></script>
+<script src="kinyilas.js"></script>
+<script src="billentyu.js"></script>
+<script src="rugalmas.js"></script>
+<script src="script.js"></script>
+<script src="fordito.js"></script>
+<script src="intellisense.js"></script>
+<script src="mobil-akcio.js"></script>
+</body>
+</html>

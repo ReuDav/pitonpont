@@ -1,0 +1,5 @@
+Capybara;240;2024
+Skibidi;180;2023
+Rizz;95;2024
+Delulu;60;2023
+Sigma;310;2024
