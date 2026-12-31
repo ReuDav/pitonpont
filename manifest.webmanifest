@@ -1,0 +1,15 @@
+{
+  "name": "PitonPont – magyar Python-tanulás",
+  "short_name": "PitonPont",
+  "description": "Python tanulás a böngészőben: magyar hibaüzenetek, leckék, érettségi felkészülés, szókratészi tutor.",
+  "lang": "hu",
+  "start_url": "./tanul.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F4F8FB",
+  "theme_color": "#3776AB",
+  "icons": [
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
