@@ -182,9 +182,10 @@ p, li, dd { text-wrap: pretty; }
 
 .header-inner {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 0 20px;
   min-height: 68px;
 }
 
@@ -204,7 +205,9 @@ p, li, dd { text-wrap: pretty; }
 
 .site-nav {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 6px;
 }
 .site-nav > a:not(.btn) {

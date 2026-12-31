@@ -32,6 +32,8 @@
 .cimke-kiemelt { background: var(--yellow-pale); color: var(--ink); border-color: transparent; }
 .cimke-sor { display: flex; flex-wrap: wrap; gap: 6px; }
 
+/* A gombok felirata nagyobb betűméretnél és keskeny nézetben törhet, nem lóghat ki. */
+.tanulas-oldal .btn { white-space: normal; max-width: 100%; text-align: center; overflow-wrap: break-word; }
 .gomb-sor { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .gomb-sor .btn, .btn-nagy { min-height: 44px; }
 .btn-nagy { padding: 11px 20px; font-size: 1rem; }
