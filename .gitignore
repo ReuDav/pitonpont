@@ -3,3 +3,8 @@ __pycache__/
 *.pyc
 .DS_Store
 Thumbs.db
+
+# Backend titkok (soha ne kerüljön a repóba)
+backend/.env
+backend/.env.*
+!backend/.env.example
