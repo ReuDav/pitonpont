@@ -2,13 +2,15 @@
    Hálózat először (hogy a frissítések azonnal megjöjjenek), gyorsítótár tartalék.
    A Pyodide motor és az adatfájlok nagyok: ezek cache-first módon tárolódnak. */
 'use strict';
-var CACHE = 'pitonpont-v5';
+var CACHE = 'pitonpont-v6';
 var SHELL = [
   './', 'index.html', 'tanul.html', 'leckek.html', 'erettsegi.html', 'ismetles.html', 'felmeres.html',
   'debugger.html', 'tanul.html', 'projektek.html', 'galeria.html', 'tanar.html', 'tutor.html', 'arazas.html', 'oklevel.html',
   'styles.css', 'tanulas.css', 'theme.js', 'pwa.js', 'tananyag.js', 'leckek-alapok.js', 'leckek-halado.js',
   'tanulo.js', 'hiba-magyar.js', 'ertekelo.js', 'tanulas-ui.js', 'kod-szerkeszto.js', 'futtato.js',
-  'tanul-worker.js', 'tanulas.py', 'tutor.js', 'lecke.js', 'tanul.js', 'favicon.svg'
+  'tanul-worker.js', 'tanulas.py', 'tutor.js', 'lecke.js', 'tanul.js', 'favicon.svg',
+  'gyakorlas.html', 'gyakorlas.js', 'gyakorlas-mag.js', 'vizsga.html', 'vizsga.js', 'vizsga.css',
+  'edge-blokkol.js', 'api-kliens.js', 'fiok.js', 'tanar-szerver.js'
 ];
 
 self.addEventListener('install', function (event) {
