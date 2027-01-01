@@ -21,9 +21,10 @@
 .kartya p { line-height: 1.55; }
 .kartya-szurke { background: var(--surface-alt); }
 .racs { display: grid; gap: 16px; }
-.racs-2 { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
-.racs-3 { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
-.racs-4 { grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.racs-2 { grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); }
+.racs-3 { grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr)); }
+.racs-4 { grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr)); }
+.racs > *, .lecke-racs > * { min-width: 0; }
 .szeles { grid-column: 1 / -1; }
 
 .cimke { display: inline-flex; align-items: center; gap: 4px; font-size: .78rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: var(--surface-alt); color: var(--muted); border: 1px solid var(--border); white-space: nowrap; }
@@ -59,10 +60,10 @@ html[data-theme="dark"] pre.kod-blokk { background: #081622; border: 1px solid v
 
 /* ---------- Lecke felület ---------- */
 .lecke-racs { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 22px; align-items: start; }
-.lecke-lepesek { position: sticky; top: 84px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
+.lecke-lepesek { position: sticky; top: 84px; min-width: 0; max-width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; }
 .lecke-lepesek h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 4px 6px 8px; }
 .lecke-lepesek ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
-.lecke-lepesek button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); padding: 9px 10px; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .93rem; min-height: 40px; display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+.lecke-lepesek button { width: 100%; text-align: left; border: 0; background: transparent; color: var(--ink); padding: 9px 10px; border-radius: var(--radius-sm); cursor: pointer; font: inherit; font-size: .93rem; min-height: 40px; display: flex; justify-content: space-between; gap: 8px; align-items: center; white-space: normal; overflow-wrap: anywhere; }
 .lecke-lepesek button:hover { background: var(--surface-alt); }
 .lecke-lepesek button[aria-current="step"] { background: var(--blue); color: #fff; font-weight: 700; }
 html[data-theme="dark"] .lecke-lepesek button[aria-current="step"] { color: #07131E; }
@@ -202,7 +203,7 @@ html[data-theme="dark"] .tutor-uzenet--tanulo { color: #07131E; }
 
 /* ---------- Reszponzív ---------- */
 @media (max-width: 900px) {
-  .lecke-racs { grid-template-columns: 1fr; }
+  .lecke-racs { grid-template-columns: minmax(0, 1fr); }
   .lecke-lepesek { position: static; }
   .lecke-lepesek ol { flex-direction: row; flex-wrap: wrap; }
   .lecke-lepesek ol li { flex: 0 0 auto; }
