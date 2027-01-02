@@ -16,8 +16,11 @@ declare(strict_types=1);
 function probe_env(): array {
     $out = [];
     $candidates = [
-        dirname(__DIR__) . '/.env',
+        dirname(__DIR__) . '/_backend/.env',
         __DIR__ . '/../.env',
+        __DIR__ . '/_backend/.env',
+        __DIR__ . '/backend/.env',
+        dirname(__DIR__) . '/.env',
         __DIR__ . '/.env',
     ];
     foreach ($candidates as $f) {

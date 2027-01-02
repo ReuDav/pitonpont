@@ -61,12 +61,16 @@ Minden lépésnél ott van, mit kell látnod, ha sikerült.
      – ha nem, a PHP-verzió túl régi vagy nem támogatja; szólj a tárhely ügyfélszolgálatának.
    - Siker jele: egy `phpinfo`-ban (ideiglenes fájl, utána töröld) a PHP verzió 8.2+.
    - **Python-futtatás ellenőrzése (opcionális, 1 perc):** töltsd fel ideiglenesen a
-     `tools/python-probe.php`-t a `public_html`-be, nyisd meg
-     `https://api.pithon.hu/python-probe.php?token=<SETUP_TOKEN>` oldalt, majd
-     **azonnal töröld a fájlt**. A válasz megmutatja, hogy a webes PHP-ból van-e
-     `exec`/`shell_exec`/`proc_open`, és van-e `python3`. Ha a `python3_run`
+     `tools/python-probe.php`-t a doc rootba (a `_backend/` mellé, nem a `_backend`
+     alá), nyisd meg `https://api.pithon.hu/python-probe.php?token=<SETUP_TOKEN>`
+     oldalt, majd **azonnal töröld a fájlt**. A válasz megmutatja, hogy a webes PHP-ból
+     van-e `exec`/`shell_exec`/`proc_open`, és van-e `python3`. Ha a `python3_run`
      eredménye `2`, akkor a tárhelyen a Python futtatható PHP-ból – szólj, és a
      számonkérés értékelése átállítható Python-kód futtatására.
+   - **Mért eredmény (Rackhost, 2027-01-02, PHP 8.5.14):** `exec_enabled: false`,
+     a `disable_functions` tiltja az `exec`, `shell_exec`, `proc_open`, `popen`,
+     `passthru`, `system` és `pcntl_*` függvényeket. A webes PHP-ból nem indítható
+     folyamat, ezért a `python3` sem futtatható.
 
 6. **Fájlok feltöltése FTP-vel (pl. FileZilla)**
    - A `public_html/` tartalmát töltsd az aldomain dokumentumgyökerébe.
@@ -209,17 +213,15 @@ A helyi API-hoz `.env` helyett környezeti változók is elég: `DB_DSN=sqlite:.
 ## 7. Ismert és tudatos döntések
 
 - A számonkérés feladatai sablonalapú kimenet-előrejelző / feleletválasztós /
-  rövid szöveges válaszos feladatok. Ennek indoka pontosan ez: a Rackhost megosztott
-  tárhelye Debian Linux, a csomaglista és a tudásbázis nem írja, hogy a `python3`
-  telepítve van, és azt sem, hogy a webes PHP-ból az `exec`, `shell_exec` vagy
-  `proc_open` engedélyezett (ezeket a szolgáltatók jellemzően letiltják; a Rackhost
-  leírásában az SSH/CGI csak egyes csomagoknál szerepel). Ezért a Python futtatása
-  a szerveren nem garantált, és amíg a valódi tárhelyen nem igazolt (lásd az 1.
-  pont `tools/python-probe.php` ellenőrzését), a számonkérést a szerver PHP-ben
-  generálja és értékeli. A szabad kódírásos, Pyodide-ban futó feladatok a
-  gyakorlásban és a leckékben maradnak.
-  Ha a próba `python3_run: 2`-t ad, a PHP-sablonos értékelés lecserélhető
-  Python-futtatásra (a kliensre továbbra sem kerül helyes válasz).
+  rövid szöveges válaszos feladatok. Ennek indoka: a Rackhost tárhelyen a
+  `tools/python-probe.php` mérése szerint a webes PHP-ból az `exec`, `shell_exec`,
+  `proc_open`, `popen`, `passthru` és `system` függvény is tiltott
+  (`disable_functions`), ezért folyamat nem indítható, és a Python sem futtatható.
+  Ezért a számonkérést a szerver PHP-ben generálja és értékeli. A szabad kódírásos,
+  Pyodide-ban futó feladatok a gyakorlásban és a leckékben maradnak.
+  Python-futtatásra csak más futtatási környezettel (SSH/CGI-s csomag vagy külön
+  Python-szolgáltatás) lehetne átállítani; a kliensre továbbra sem kerül helyes
+  válasz.
 - A `allow_back` beállítás a szerveren engedélyezi korábbi válasz módosítását, de a
   számonkérés felülete mindig előre halad (nincs „Vissza” gomb), hogy egy kérdés
   egyszerre legyen a képernyőn.

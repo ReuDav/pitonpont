@@ -56,20 +56,19 @@ Utolsó frissítés: 1. fázis kezdete (2027-01-01)
   `SETUP_TOKEN` ismeretében; utána a végpont lezár (ha van már admin). További tanárok
   létrehozása: `php tools/cli.php user-add <felhasználó> <szerep> "<Név>"` (PHP CLI, SSH
   nélkül is futtatható Rackhost cron/feladatból, vagy az admin API-ból).
-- **Számonkérés értékelése**: a szerveren PHP fut. A Rackhost megosztott tárhelyére
-  (Debian Linux) a csomaglista és a tudásbázis nem írja, hogy a `python3` telepítve
-  van, és azt sem, hogy a webes PHP-ból az `exec`/`shell_exec`/`proc_open`
-  engedélyezett (a szolgáltatók ezeket jellemzően letiltják; a Rackhostnál az
-  SSH/CGI csak egyes csomagoknál szerepel). A Python futtatása ezért a tárhelyen
-  nem garantált, és élesben még nincs igazolva (`api.pithon.hu` él, HTTPS-sel; a
-  `python-probe.php` a tárhelyen még nem futott).
-  Amíg a `tools/python-probe.php` nem ad `python3_run: 2`-t a valódi tárhelyen, a
-  számonkérés feladatai sablonalapú, kimenet-előrejelző / feleletválasztós /
-  rövid szöveges válaszos feladatok, amelyeket a szerver PHP-ben generál és értékel.
-  A szabad kódírásos, Pyodide-ban futtatott feladatok gyakorlás módban maradnak.
-  A helyes válasz és a magyarázat soha nem megy ki a kliensre számonkérés alatt.
-  Ha a próba igazolja a Python futtatását, az értékelés átállítható Python-kód
-  futtatására.
+- **Számonkérés értékelése**: a szerveren PHP fut. A `tools/python-probe.php`
+  a valódi Rackhost tárhelyen (PHP 8.5.14, Linux) lefutott: a PHP `disable_functions`
+  listájában ott van az `exec`, `shell_exec`, `proc_open`, `popen`, `passthru`,
+  `system` (és a `pcntl_*` függvények), ezért a webes PHP-ból nem indítható
+  folyamat (`exec_enabled: false`), így a `python3` parancs megléte nem is
+  ellenőrizhető és nem is futtatható. A Python futtatása a tárhelyen emiatt nem
+  megoldható PHP-ból (SSH/CGI nélkül).
+  Ezért a számonkérés feladatai sablonalapú, kimenet-előrejelző / feleletválasztós /
+  rövid szöveges válaszos feladatok maradnak, amelyeket a szerver PHP-ben generál és
+  értékel. A szabad kódírásos, Pyodide-ban futtatott feladatok gyakorlás módban
+  maradnak. A helyes válasz és a magyarázat soha nem megy ki a kliensre számonkérés
+  alatt. Az értékelés átállítása Python-kód futtatására csak más futtatási
+  környezettel (pl. SSH/CGI-s csomag vagy külön Python-szolgáltatás) lehetséges.
 - **Egy eszköz**: a kliens egy véletlen `device_id`-t tárol a `localStorage`-ban.
   Ha másik eszközről indul a számonkérés, amíg az első szívverése 90 másodpercnél
   frissebb, a belépést elutasítjuk és `second_device` eseményt naplózunk (a tanár
@@ -111,6 +110,7 @@ Utolsó frissítés: 1. fázis kezdete (2027-01-01)
   `.env`, séma import, `/setup`), majd a frontend élesítése (Vercel). A backend
   külön tárhelyen fut, ezért a két deploy független.
 - A `TERV.md` a repóban frissítve; új session innen tudja folytatni.
-- Élesítés után: `tools/python-probe.php` futtatása a valódi tárhelyen; ha a
-  `python3_run` eredménye `2`, a számonkérés értékelése átállítható Python-kód
-  futtatására, különben a PHP-sablonos értékelés marad.
+- `tools/python-probe.php` a valódi tárhelyen lefutott (2027-01-02): `exec_enabled`
+  = `false`, a PHP futtató függvényei tiltva, ezért a PHP-sablonos értékelés marad.
+  A próba a doc rootból törölve, a szerver `_backend/.env` visszaállítva (üres
+  `SETUP_TOKEN`).
