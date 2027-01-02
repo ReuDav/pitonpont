@@ -31,8 +31,16 @@ Minden lépésnél ott van, mit kell látnod, ha sikerült.
 
 2. **SSL (Let's Encrypt)**
    - ugyanott: *SSL tanúsítvány* → Let's Encrypt kérés az `api.pithon.hu` névre.
+   - A Rackhost panel *HTTPS előfeltételei* csak akkor lesznek zöldek, ha a `pithon.hu`
+     DNS zónában (a szülő zónában) van `A` rekord az `api.pithon.hu` és a
+     `www.api.pithon.hu` névre a tárhely IP-címére, ÉS a `pithon.hu` zónában nincs
+     `NS` delegáció az `api` névre (ha van `api.pithon.hu` alzóna, annak a szülő zónabeli
+     `NS` rekordjait törölni kell, különben a panel nem engedi felvenni az `A` rekordot).
+     A tanúsítvány a *Mentés* után kb. 1 percen belül kiáll (Let's Encrypt, `api.pithon.hu`
+     + `www.api.pithon.hu` SAN-nal).
    - Siker jele: a tanúsítvány állapota „aktív”, és a böngészőben a
-     `https://api.pithon.hu/health` lakatot mutat (a válasz még hiba is lehet, de HTTPS-en).
+     `https://api.pithon.hu/api/health` lakatot mutat. (A `/health` útvonalat a Rackhost
+     proxy elkapja, ezért az API health végpontja `/api/health`.)
 
 3. **MySQL adatbázis és felhasználó**
    - *Adatbázisok* → új adatbázis (pl. `pitonpont`) és új felhasználó erős jelszóval,
@@ -52,6 +60,13 @@ Minden lépésnél ott van, mit kell látnod, ha sikerült.
      `mbstring`, `json` (alapból elérhetők). `password_algos()` tartalmazza az `argon2id`-t
      – ha nem, a PHP-verzió túl régi vagy nem támogatja; szólj a tárhely ügyfélszolgálatának.
    - Siker jele: egy `phpinfo`-ban (ideiglenes fájl, utána töröld) a PHP verzió 8.2+.
+   - **Python-futtatás ellenőrzése (opcionális, 1 perc):** töltsd fel ideiglenesen a
+     `tools/python-probe.php`-t a `public_html`-be, nyisd meg
+     `https://api.pithon.hu/python-probe.php?token=<SETUP_TOKEN>` oldalt, majd
+     **azonnal töröld a fájlt**. A válasz megmutatja, hogy a webes PHP-ból van-e
+     `exec`/`shell_exec`/`proc_open`, és van-e `python3`. Ha a `python3_run`
+     eredménye `2`, akkor a tárhelyen a Python futtatható PHP-ból – szólj, és a
+     számonkérés értékelése átállítható Python-kód futtatására.
 
 6. **Fájlok feltöltése FTP-vel (pl. FileZilla)**
    - A `public_html/` tartalmát töltsd az aldomain dokumentumgyökerébe.
@@ -61,8 +76,12 @@ Minden lépésnél ott van, mit kell látnod, ha sikerült.
      (tehát nem a `public_html`-be!), és töltsd ki:
      `DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`, `SETUP_TOKEN` (hosszú véletlen szöveg),
      `ALLOWED_ORIGINS=https://pithon.hu,https://www.pithon.hu`, `REQUIRE_HTTPS=1`, `COOKIE_SECURE=1`.
-   - Siker jele: `https://api.pithon.hu/health` → `{"ok":true,...}`; `https://api.pithon.hu/.env`
-     → 403/404 (soha nem szabad letölteni!); `https://api.pithon.hu/student/progress`
+   - Ha az FTP csak a dokumentumgyökérbe enged írni (Rackhost tárhely), akkor a
+     `_backend/` mappába kerül a `.env`, az `app/`, `db/`, `tools/` (a `public_html/`
+     `index.php` a `_backend/` útvonalat használja), és a `_backend/.htaccess` + a doc root
+     `.htaccess` tiltja a HTTP-elérést (403). Lásd: `.freebuff/build_backend_deploy.mjs`.
+   - Siker jele: `https://api.pithon.hu/api/health` → `{"ok":true,...}`; `https://api.pithon.hu/.env`
+     és `https://api.pithon.hu/_backend/` → 403/404 (soha nem szabad letölteni!); `https://api.pithon.hu/student/progress`
      bejelentkezés nélkül → `{"code":"not_logged_in",...}`.
 
 7. **Első admin fiók**
@@ -190,9 +209,17 @@ A helyi API-hoz `.env` helyett környezeti változók is elég: `DB_DSN=sqlite:.
 ## 7. Ismert és tudatos döntések
 
 - A számonkérés feladatai sablonalapú kimenet-előrejelző / feleletválasztós /
-  rövid szöveges válaszos feladatok, mert a megosztott PHP tárhelyen a Python futtatás
-  nem garantált. A szabad kódírásos, Pyodide-ban futó feladatok a gyakorlásban és a
-  leckékben maradnak.
+  rövid szöveges válaszos feladatok. Ennek indoka pontosan ez: a Rackhost megosztott
+  tárhelye Debian Linux, a csomaglista és a tudásbázis nem írja, hogy a `python3`
+  telepítve van, és azt sem, hogy a webes PHP-ból az `exec`, `shell_exec` vagy
+  `proc_open` engedélyezett (ezeket a szolgáltatók jellemzően letiltják; a Rackhost
+  leírásában az SSH/CGI csak egyes csomagoknál szerepel). Ezért a Python futtatása
+  a szerveren nem garantált, és amíg a valódi tárhelyen nem igazolt (lásd az 1.
+  pont `tools/python-probe.php` ellenőrzését), a számonkérést a szerver PHP-ben
+  generálja és értékeli. A szabad kódírásos, Pyodide-ban futó feladatok a
+  gyakorlásban és a leckékben maradnak.
+  Ha a próba `python3_run: 2`-t ad, a PHP-sablonos értékelés lecserélhető
+  Python-futtatásra (a kliensre továbbra sem kerül helyes válasz).
 - A `allow_back` beállítás a szerveren engedélyezi korábbi válasz módosítását, de a
   számonkérés felülete mindig előre halad (nincs „Vissza” gomb), hogy egy kérdés
   egyszerre legyen a képernyőn.

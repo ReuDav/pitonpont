@@ -17,18 +17,20 @@ Utolsó frissítés: 1. fázis kezdete (2027-01-01)
 
 - Backend: `pitonpont/backend/` – PHP 8.2+, MySQL/MariaDB (PDO), `.htaccess` átírás,
   feltölthető FTP-vel a Rackhost `api.pithon.hu` aldomainre. Nincs Node, nincs daemon, nincs SSH.
-- Felépítés a tárhelyen:
+- Felépítés a tárhelyen (a Rackhost FTP-je csak a document rootba enged írni, ezért ott
+  `_backend/` mappában van minden, amit a `.htaccess` tilt):
   ```
-  api.pithon.hu/            <- aldomain gyökér (webgyökéren kívül: .env, app/, db/, tools/)
-    .env                    <- titkok (nem kerül repóba)
-    app/                    <- PHP kód
-    db/schema.sql           <- MySQL séma
-    tools/cli.php           <- parancssori segéd (admin, tanár létrehozás)
-    public_html/            <- DOCUMENT ROOT
+  /web/api.pithon.hu/       <- DOCUMENT ROOT
+    .htaccess               <- tiltja a _backend/ elérését
+    index.php               <- belépési pont (a _backend/app/... fájlokat tölti be)
+    _backend/               <- 403 (nem érhető el HTTP-n)
       .htaccess
-      index.php
+      .env                  <- titkok (nem kerül repóba)
+      app/                  <- PHP kód
+      db/schema.sql         <- MySQL séma
+      tools/cli.php         <- parancssori segéd (admin, tanár létrehozás)
   ```
-- A titkokat a `backend/.env` (élesben: `api.pithon.hu/.env`) tartalmazza, minta: `.env.example`.
+- A titkokat a `backend/.env` (élesben: `_backend/.env`) tartalmazza, minta: `.env.example`.", "
 - CORS: csak az `ALLOWED_ORIGINS` (alap: `https://pithon.hu`, `https://www.pithon.hu`,
   helyi fejlesztéshez `http://127.0.0.1:8766`, `http://localhost:8766`), `credentials: true`.
 - Session cookie: `Secure`, `HttpOnly`, `SameSite=Lax`; CSRF token minden módosító kérésre
@@ -54,11 +56,20 @@ Utolsó frissítés: 1. fázis kezdete (2027-01-01)
   `SETUP_TOKEN` ismeretében; utána a végpont lezár (ha van már admin). További tanárok
   létrehozása: `php tools/cli.php user-add <felhasználó> <szerep> "<Név>"` (PHP CLI, SSH
   nélkül is futtatható Rackhost cron/feladatból, vagy az admin API-ból).
-- **Számonkérés értékelése**: a szerveren PHP fut, Python nem garantált a tárhelyen.
-  Ezért a számonkérés feladatai sablonalapú, kimenet-előrejelző / feleletválasztós /
+- **Számonkérés értékelése**: a szerveren PHP fut. A Rackhost megosztott tárhelyére
+  (Debian Linux) a csomaglista és a tudásbázis nem írja, hogy a `python3` telepítve
+  van, és azt sem, hogy a webes PHP-ból az `exec`/`shell_exec`/`proc_open`
+  engedélyezett (a szolgáltatók ezeket jellemzően letiltják; a Rackhostnál az
+  SSH/CGI csak egyes csomagoknál szerepel). A Python futtatása ezért a tárhelyen
+  nem garantált, és élesben még nincs igazolva (`api.pithon.hu` él, HTTPS-sel; a
+  `python-probe.php` a tárhelyen még nem futott).
+  Amíg a `tools/python-probe.php` nem ad `python3_run: 2`-t a valódi tárhelyen, a
+  számonkérés feladatai sablonalapú, kimenet-előrejelző / feleletválasztós /
   rövid szöveges válaszos feladatok, amelyeket a szerver PHP-ben generál és értékel.
   A szabad kódírásos, Pyodide-ban futtatott feladatok gyakorlás módban maradnak.
   A helyes válasz és a magyarázat soha nem megy ki a kliensre számonkérés alatt.
+  Ha a próba igazolja a Python futtatását, az értékelés átállítható Python-kód
+  futtatására.
 - **Egy eszköz**: a kliens egy véletlen `device_id`-t tárol a `localStorage`-ban.
   Ha másik eszközről indul a számonkérés, amíg az első szívverése 90 másodpercnél
   frissebb, a belépést elutasítjuk és `second_device` eseményt naplózunk (a tanár
@@ -100,3 +111,6 @@ Utolsó frissítés: 1. fázis kezdete (2027-01-01)
   `.env`, séma import, `/setup`), majd a frontend élesítése (Vercel). A backend
   külön tárhelyen fut, ezért a két deploy független.
 - A `TERV.md` a repóban frissítve; új session innen tudja folytatni.
+- Élesítés után: `tools/python-probe.php` futtatása a valódi tárhelyen; ha a
+  `python3_run` eredménye `2`, a számonkérés értékelése átállítható Python-kód
+  futtatására, különben a PHP-sablonos értékelés marad.

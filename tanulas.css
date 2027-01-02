@@ -174,7 +174,15 @@ html[data-theme="dark"] .tutor-uzenet--tanulo { color: #07131E; }
 .tanulas-tabla { border-collapse: collapse; width: 100%; font-size: .93rem; }
 .tanulas-tabla th, .tanulas-tabla td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; vertical-align: top; }
 .tanulas-tabla th { color: var(--muted); font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; }
-.allapot-pont { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 9px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); margin: 8px 0; }
+.allapot-pont { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); margin: 8px 0; }
+.allapot-pont .ap-szoveg { min-width: 0; }
+.allapot-pont .ap-jobb { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; }
+.allapot-pont .ap-sav { grid-column: 1 / -1; min-width: 0; }
+.allapot-pont .ap-sav .pont-sav { display: block; width: 100%; flex: none; }
+@media (max-width: 420px) {
+  .allapot-pont { grid-template-columns: minmax(0, 1fr); }
+  .allapot-pont .ap-jobb { justify-content: flex-start; }
+}
 
 /* ---------- Lapok (tabs) ---------- */
 .lapok { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 16px; }

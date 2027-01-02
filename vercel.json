@@ -1,1 +1,7 @@
-{"cleanUrls": true}
+{
+  "cleanUrls": true,
+  "redirects": [
+    { "source": "/arazas", "destination": "/", "permanent": false },
+    { "source": "/arazas.html", "destination": "/", "permanent": false }
+  ]
+}

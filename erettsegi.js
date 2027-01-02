@@ -56,13 +56,16 @@
   /* ---------- Készültségmérő ---------- */
   function savos(c, ertek, szoveg) {
     var sor = el('div', 'allapot-pont');
-    var bal = el('div');
-    bal.style.flex = '1 1 160px';
+    var bal = el('div', 'ap-szoveg');
     bal.appendChild(el('strong', '', c.nev));
     bal.appendChild(el('div', 'apro', szoveg || (c.kesz + ' / ' + c.osszes + ' feladat · ' + c.pontKesz + ' / ' + c.pontOssz + ' pont')));
     sor.appendChild(bal);
-    sor.appendChild(UI.pontSav(c.szazalek, 100));
-    sor.appendChild(UI.cimke(c.szazek + '%', c.szazalek >= 70 ? 'cimke-jo' : (c.szazalek > 0 ? 'cimke-kiemelt' : '')));
+    var jobb = el('div', 'ap-jobb');
+    jobb.appendChild(UI.cimke(c.szazalek + '%', c.szazalek >= 70 ? 'cimke-jo' : (c.szazalek > 0 ? 'cimke-kiemelt' : '')));
+    sor.appendChild(jobb);
+    var sav = el('div', 'ap-sav');
+    sav.appendChild(UI.pontSav(c.szazalek, 100));
+    sor.appendChild(sav);
     return sor;
   }
 
@@ -87,7 +90,7 @@
       var s = savos(c);
       var b = UI.btn('Gyakorlás', 'btn btn-small btn-ghost');
       b.addEventListener('click', function () { aktivLap = 'bank'; lapRajzol(); tartalom.textContent = ''; bankRajzol(tartalom, c.nev); });
-      s.appendChild(b);
+      s.querySelector('.ap-jobb').appendChild(b);
       kartya.appendChild(s);
     });
     szulo.appendChild(kartya);
