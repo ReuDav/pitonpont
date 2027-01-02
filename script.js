@@ -497,28 +497,113 @@
     if (checkBtn) { checkBtn.disabled = quiz.selected.length === 0; }
   }
 
-  /* ---------- Példatár ---------- */
+  /* ---------- Példatár (R7: szűrő-oldalsáv, mentett szűrők, teljes kártya kattintható, állapot) ---------- */
   var peldatarData = window.PELDATAR_DATA;
   var peldatarFilters = document.getElementById('peldatar-filters');
+  var peldatarNehezseg = document.getElementById('peldatar-nehezseg');
   var peldatarGrid = document.getElementById('peldatar-grid');
   var peldatarCount = document.getElementById('peldatar-count');
   var peldatarMore = document.getElementById('peldatar-more');
   var peldatarSearch = document.getElementById('peldatar-search');
+  var peldatarTorles = document.getElementById('peldatar-torles');
+  var peldatarUres = document.getElementById('peldatar-ures');
+  var peldatarUresTorles = document.getElementById('peldatar-ures-torles');
+  var peldatarSzuroGomb = document.getElementById('peldatar-szuro-gomb');
+  var peldatarSzuroPanel = document.getElementById('peldatar-szuro-panel');
+  var peldatarSzuroKesz = document.getElementById('peldatar-szuro-kesz');
   var peldatarState = null;
   var PELDATAR_PAGE = 9;
   var PELDATAR_DEBOUNCE = 175;
+  var PELDATAR_KEY = 'pitonpont-peldatar-v1';
+  var PELDATAR_NEHEZSEG = [
+    { id: 'kezdo', nev: 'Kezdő' },
+    { id: 'halado', nev: 'Haladó' },
+    { id: 'nehez', nev: 'Nehéz' }
+  ];
 
-  function buildSnippet(example) {
-    var art = el('article', 'snippet');
+  function peldatarBetolt() {
+    var alap = { topic: 'all', nehezseg: 'all', query: '', megnyitott: [] };
+    try {
+      var nyers = window.localStorage.getItem(PELDATAR_KEY);
+      if (!nyers) { return alap; }
+      var mentett = JSON.parse(nyers);
+      if (!mentett || typeof mentett !== 'object') { return alap; }
+      if (typeof mentett.topic === 'string') { alap.topic = mentett.topic; }
+      if (typeof mentett.nehezseg === 'string') { alap.nehezseg = mentett.nehezseg; }
+      if (typeof mentett.query === 'string') { alap.query = mentett.query; }
+      if (Array.isArray(mentett.megnyitott)) {
+        alap.megnyitott = mentett.megnyitott.filter(function (x) { return typeof x === 'string'; });
+      }
+    } catch (error) { /* sérült vagy nem olvasható mentés: alapállapot */ }
+    return alap;
+  }
+
+  function peldatarMent() {
+    try {
+      window.localStorage.setItem(PELDATAR_KEY, JSON.stringify({
+        v: 1,
+        topic: peldatarState.topic,
+        nehezseg: peldatarState.nehezseg,
+        query: peldatarState.query,
+        megnyitott: peldatarState.megnyitott
+      }));
+    } catch (error) { /* privát mód: a szűrő a lapon belül marad */ }
+  }
+
+  /* A példatár adatai nem tartalmaznak nehézséget és időt. A nehézség a kódból számított
+     besorolás (milyen szerkezetet használ), az idő pedig a kód hosszából becsült érték. */
+  function peldatarNehezsegSzint(example) {
+    var code = example.code || '';
+    if (/(^|\n)\s*(class |import |from \w+ import |open\(|with )/.test(code) || /\bclass \w+/.test(code)) { return 'nehez'; }
+    if (/(^|\n)\s*(def |for |while )/.test(code) || /\bdef \w+/.test(code) || /\btry:/.test(code)) { return 'halado'; }
+    return 'kezdo';
+  }
+
+  function peldatarNehezsegNev(id) {
+    for (var i = 0; i < PELDATAR_NEHEZSEG.length; i++) {
+      if (PELDATAR_NEHEZSEG[i].id === id) { return PELDATAR_NEHEZSEG[i].nev; }
+    }
+    return '';
+  }
+
+  function peldatarPerc(example) {
+    var sorok = String(example.code || '').split('\n').filter(function (s) { return s.trim(); }).length;
+    var szint = peldatarNehezsegSzint(example);
+    return Math.min(12, 1 + Math.ceil(sorok / 3) + (szint === 'halado' ? 1 : (szint === 'nehez' ? 2 : 0)));
+  }
+
+  function peldatarMegnyitva(example) {
+    return peldatarState.megnyitott.indexOf(example.id) !== -1;
+  }
+
+  function peldatarHref(example) {
+    return example.try ? ('fordito.html?pelda=' + encodeURIComponent(example.try)) : 'fordito.html';
+  }
+
+  function peldatarSzuroAktiv() {
+    return peldatarState.topic !== 'all' || peldatarState.nehezseg !== 'all' || !!peldatarState.query;
+  }
+
+  function buildSnippet(example, index) {
+    var szint = peldatarNehezsegSzint(example);
+    var megnyitva = peldatarMegnyitva(example);
+    var art = el('article', 'snippet snippet-megjelen');
+    art.style.setProperty('--kesleltetes', Math.min(index * 35, 315) + 'ms');
+    art.setAttribute('data-id', example.id);
+    art.setAttribute('data-nehezseg', szint);
+
+    var cimkek = el('div', 'snippet-cimkek');
+    cimkek.appendChild(el('span', 'snippet-cimke snippet-tema', example.topic));
+    cimkek.appendChild(el('span', 'snippet-cimke snippet-nehezseg is-' + szint, peldatarNehezsegNev(szint)));
+    art.appendChild(cimkek);
+
     var head = el('div', 'snippet-head');
-    head.appendChild(el('h3', '', example.title));
-
-    var copy = el('button', 'copy-btn');
-    copy.type = 'button';
-    copy.setAttribute('data-copy', '');
-    copy.setAttribute('aria-label', 'Kód másolása: ' + example.title);
-    copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="copy-label">Másolás</span>';
-    head.appendChild(copy);
+    var h3 = el('h3');
+    var cimLink = el('a', 'snippet-cim-link', example.title);
+    cimLink.href = peldatarHref(example);
+    cimLink.setAttribute('data-peldatar-megnyit', example.id);
+    h3.appendChild(cimLink);
+    head.appendChild(h3);
     art.appendChild(head);
 
     art.appendChild(el('p', 'snippet-desc', example.desc));
@@ -534,37 +619,77 @@
     out.appendChild(el('span', 'snippet-output-text', example.output));
     art.appendChild(out);
 
-    if (example.try) {
-      var tryLink = el('a', 'snippet-try', 'Kipróbálom a fordítóban →');
-      tryLink.href = 'fordito.html?pelda=' + encodeURIComponent(example.try);
-      art.appendChild(tryLink);
-    }
+    var meta = el('p', 'snippet-meta');
+    var ido = el('span', 'snippet-ido');
+    ido.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7v5l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    ido.appendChild(el('span', '', 'kb. ' + peldatarPerc(example) + ' perc'));
+    meta.appendChild(ido);
+    var elvalaszto = el('span', 'snippet-elvalaszto', '·');
+    elvalaszto.setAttribute('aria-hidden', 'true');
+    meta.appendChild(elvalaszto);
+    meta.appendChild(el('span', 'snippet-allapot ' + (megnyitva ? 'is-kesz' : 'is-uj'), megnyitva ? '✓ kipróbáltad' : 'új'));
+    art.appendChild(meta);
+
+    var lablec = el('div', 'snippet-lablec');
+    var tryLink = el('a', 'snippet-try', 'Megnyitás a fordítóban →');
+    tryLink.href = peldatarHref(example);
+    tryLink.setAttribute('data-peldatar-megnyit', example.id);
+    lablec.appendChild(tryLink);
+    var copy = el('button', 'copy-btn');
+    copy.type = 'button';
+    copy.setAttribute('data-copy', '');
+    copy.setAttribute('aria-label', 'Kód másolása: ' + example.title);
+    copy.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><span class="copy-label">Kód másolása</span>';
+    lablec.appendChild(copy);
+    art.appendChild(lablec);
 
     return art;
+  }
+
+  function peldatarSzurokFrissit() {
+    Array.prototype.forEach.call(document.querySelectorAll('#peldatar-filters .pv-input'), function (input) {
+      input.checked = input.value === peldatarState.topic;
+    });
+    Array.prototype.forEach.call(document.querySelectorAll('#peldatar-nehezseg .pv-input'), function (input) {
+      input.checked = input.value === peldatarState.nehezseg;
+    });
+    if (peldatarSearch && peldatarSearch.value.trim().toLowerCase() !== peldatarState.query) {
+      peldatarSearch.value = peldatarState.query;
+    }
+    if (peldatarTorles) { peldatarTorles.hidden = !peldatarSzuroAktiv(); }
   }
 
   function renderPeldatar() {
     var items = peldatarData.examples.filter(function (example) {
       if (peldatarState.topic !== 'all' && example.topic !== peldatarState.topic) { return false; }
+      if (peldatarState.nehezseg !== 'all' && peldatarNehezsegSzint(example) !== peldatarState.nehezseg) { return false; }
       if (!peldatarState.query) { return true; }
       var hay = (example.title + ' ' + example.desc + ' ' + example.topic + ' ' + example.code).toLowerCase();
       return hay.indexOf(peldatarState.query) !== -1;
     });
     var visible = items.slice(0, peldatarState.visible);
 
-    Array.prototype.forEach.call(peldatarFilters.children, function (btn) {
-      btn.setAttribute('aria-pressed', btn.getAttribute('data-topic') === peldatarState.topic ? 'true' : 'false');
-    });
+    peldatarSzurokFrissit();
 
     peldatarGrid.textContent = '';
-    visible.forEach(function (example) {
-      peldatarGrid.appendChild(buildSnippet(example));
+    visible.forEach(function (example, index) {
+      peldatarGrid.appendChild(buildSnippet(example, index));
     });
 
+    var ures = items.length === 0;
+    if (peldatarUres) { peldatarUres.hidden = !ures; }
+
     if (peldatarCount) {
-      var shown = items.length > visible.length
-        ? 'Megjelenítve ' + visible.length + ' / ' + items.length + ' példaprogram'
-        : (peldatarState.topic === 'all' ? 'Mind a ' + items.length + ' példaprogram látható.' : peldatarState.topic + ': ' + items.length + ' példaprogram.');
+      var shown;
+      if (ures) {
+        shown = '0 / ' + peldatarData.examples.length + ' példa látszik';
+      } else if (items.length > visible.length) {
+        shown = visible.length + ' / ' + peldatarData.examples.length + ' példa látszik';
+      } else if (peldatarSzuroAktiv()) {
+        shown = items.length + ' / ' + peldatarData.examples.length + ' példa látszik';
+      } else {
+        shown = 'Mind a ' + items.length + ' példaprogram látható.';
+      }
       peldatarCount.textContent = shown;
     }
 
@@ -576,6 +701,16 @@
     }
   }
 
+  function peldatarSzurokTorlese() {
+    peldatarState.topic = 'all';
+    peldatarState.nehezseg = 'all';
+    peldatarState.query = '';
+    peldatarState.visible = PELDATAR_PAGE;
+    if (peldatarSearch) { peldatarSearch.value = ''; }
+    peldatarMent();
+    renderPeldatar();
+  }
+
   /* I csomag (Doherty): a keresés a gépelés után 175 ms-mal szűr, így nem kell minden betűnél újrarajzolni. */
   function initPeldatarSearch() {
     if (!peldatarSearch) { return; }
@@ -585,29 +720,89 @@
       timer = window.setTimeout(function () {
         peldatarState.query = peldatarSearch.value.trim().toLowerCase();
         peldatarState.visible = PELDATAR_PAGE;
+        peldatarMent();
         renderPeldatar();
       }, PELDATAR_DEBOUNCE);
     });
   }
 
+  function peldatarSzuroValasztas(name, value, nev, db) {
+    var label = el('label', 'peldatar-valasztas');
+    var input = el('input', 'pv-input');
+    input.type = 'radio';
+    input.name = name;
+    input.value = value;
+    label.appendChild(input);
+    var jel = el('span', 'pv-jel');
+    jel.setAttribute('aria-hidden', 'true');
+    label.appendChild(jel);
+    label.appendChild(el('span', 'pv-nev', nev));
+    label.appendChild(el('span', 'pv-db', '(' + db + ')'));
+    return label;
+  }
+
   function initPeldatar() {
     if (!peldatarData || !peldatarData.examples || !peldatarData.examples.length || !peldatarFilters || !peldatarGrid) { return; }
-    peldatarState = { topic: 'all', query: '', visible: PELDATAR_PAGE };
-
+    var examples = peldatarData.examples;
     var topics = peldatarData.topics || [];
-    peldatarFilters.appendChild(makeChip('Mind', 'all', peldatarData.examples.length));
-    topics.forEach(function (topic) {
-      var count = peldatarData.examples.filter(function (example) { return example.topic === topic; }).length;
-      if (count) { peldatarFilters.appendChild(makeChip(topic, topic, count)); }
-    });
+    peldatarState = peldatarBetolt();
+    peldatarState.visible = PELDATAR_PAGE;
+    if (peldatarState.topic !== 'all' && topics.indexOf(peldatarState.topic) === -1) { peldatarState.topic = 'all'; }
+    var nehezsegOk = peldatarState.nehezseg === 'all' || PELDATAR_NEHEZSEG.some(function (n) { return n.id === peldatarState.nehezseg; });
+    if (!nehezsegOk) { peldatarState.nehezseg = 'all'; }
 
-    peldatarFilters.addEventListener('click', function (event) {
-      var btn = chipFromEvent(event);
-      if (!btn) { return; }
-      peldatarState.topic = btn.getAttribute('data-topic');
+    var szintDb = { kezdo: 0, halado: 0, nehez: 0 };
+    examples.forEach(function (example) { szintDb[peldatarNehezsegSzint(example)] += 1; });
+
+    peldatarFilters.appendChild(peldatarSzuroValasztas('peldatar-tema', 'all', 'Mind', examples.length));
+    topics.forEach(function (topic) {
+      var count = examples.filter(function (example) { return example.topic === topic; }).length;
+      if (count) { peldatarFilters.appendChild(peldatarSzuroValasztas('peldatar-tema', topic, topic, count)); }
+    });
+    if (peldatarNehezseg) {
+      peldatarNehezseg.appendChild(peldatarSzuroValasztas('peldatar-nehezseg', 'all', 'Mind', examples.length));
+      PELDATAR_NEHEZSEG.forEach(function (n) {
+        peldatarNehezseg.appendChild(peldatarSzuroValasztas('peldatar-nehezseg', n.id, n.nev, szintDb[n.id]));
+      });
+    }
+
+    peldatarFilters.addEventListener('change', function (event) {
+      if (!event.target || event.target.name !== 'peldatar-tema') { return; }
+      peldatarState.topic = event.target.value;
       peldatarState.visible = PELDATAR_PAGE;
+      peldatarMent();
       renderPeldatar();
     });
+    if (peldatarNehezseg) {
+      peldatarNehezseg.addEventListener('change', function (event) {
+        if (!event.target || event.target.name !== 'peldatar-nehezseg') { return; }
+        peldatarState.nehezseg = event.target.value;
+        peldatarState.visible = PELDATAR_PAGE;
+        peldatarMent();
+        renderPeldatar();
+      });
+    }
+
+    if (peldatarTorles) { peldatarTorles.addEventListener('click', peldatarSzurokTorlese); }
+    if (peldatarUresTorles) { peldatarUresTorles.addEventListener('click', peldatarSzurokTorlese); }
+
+    /* Mobilon a „Szűrők” gomb nyitja a szűrőpanelt; a „Kész” zárja. Asztalin a panel mindig látszik. */
+    function szuroPanel(nyit) {
+      if (!peldatarSzuroPanel || !peldatarSzuroGomb) { return; }
+      peldatarSzuroPanel.classList.toggle('is-nyitva', nyit);
+      peldatarSzuroGomb.setAttribute('aria-expanded', nyit ? 'true' : 'false');
+    }
+    if (peldatarSzuroGomb) {
+      peldatarSzuroGomb.addEventListener('click', function () {
+        szuroPanel(!peldatarSzuroPanel.classList.contains('is-nyitva'));
+      });
+    }
+    if (peldatarSzuroKesz) {
+      peldatarSzuroKesz.addEventListener('click', function () {
+        szuroPanel(false);
+        if (peldatarSzuroGomb) { peldatarSzuroGomb.focus(); }
+      });
+    }
 
     if (peldatarMore) {
       peldatarMore.addEventListener('click', function () {
@@ -619,6 +814,40 @@
     initPeldatarSearch();
     renderPeldatar();
   }
+
+  /* A kártya teljes felülete a fordítóba visz: a cím linkje a kártya egészére kifeszül, a gombok
+     fölötte maradnak. Kattintáskor a megnyitott példa bekerül a mentett állapotba. */
+  function peldatarMegnyitKezelo(event) {
+    if (!event.target || !event.target.closest || !peldatarState) { return; }
+    var link = event.target.closest('[data-peldatar-megnyit]');
+    if (!link) { return; }
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || event.button === 1) { return; }
+    var kijeloles = '';
+    try {
+      kijeloles = window.getSelection ? String(window.getSelection()) : '';
+    } catch (error) { kijeloles = ''; }
+    if (kijeloles) { return; }
+    var id = link.getAttribute('data-peldatar-megnyit');
+    var example = null;
+    for (var i = 0; i < peldatarData.examples.length; i++) {
+      if (peldatarData.examples[i].id === id) { example = peldatarData.examples[i]; break; }
+    }
+    if (!example) { return; }
+    event.preventDefault();
+    if (peldatarState.megnyitott.indexOf(id) === -1) {
+      peldatarState.megnyitott.push(id);
+      peldatarMent();
+    }
+    if (!example.try) {
+      try {
+        window.localStorage.setItem('pitonpont-fordito-v1', example.code);
+        window.localStorage.setItem('pitonpont-fordito-v1-stdin', '');
+      } catch (error) { /* a fordító alapértelmezett kóddal nyílik */ }
+    }
+    window.location.href = peldatarHref(example);
+  }
+
+  document.addEventListener('click', peldatarMegnyitKezelo);
 
   /* ---------- Kód másolása (a dinamikusan beszúrt példákhoz is) ---------- */
   function fallbackCopy(text) {

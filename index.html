@@ -674,15 +674,42 @@ Mézga család: 90 perc</code></pre>
         <p class="section-lede">Kis, önmagában lefutó példák tizenegy témakörben, köztük ágazati alapvizsga példák fájlból olvasással, osztállyal és programozási tételekkel. Másold ki a kódot, vagy nyisd meg a fordítóban.</p>
       </div>
 
-      <div class="peldatar-search">
-        <label class="sr-only" for="peldatar-search">Keresés a példatárban</label>
-        <input type="search" id="peldatar-search" class="peldatar-search-input" placeholder="Keresés címre, leírásra vagy kódra…" autocomplete="off" spellcheck="false">
-      </div>
-      <div class="filter-row" id="peldatar-filters" role="group" aria-label="Témakör szűrése"></div>
-      <p class="peldatar-count" id="peldatar-count" role="status" aria-live="polite"></p>
-      <div class="snippet-grid" id="peldatar-grid"></div>
-      <div class="peldatar-more-wrap">
-        <button type="button" class="btn btn-ghost" id="peldatar-more" hidden>További példák</button>
+      <div class="peldatar-layout">
+        <div class="peldatar-oldal">
+          <div class="peldatar-kereso-sor">
+            <div class="peldatar-search">
+              <label class="sr-only" for="peldatar-search">Keresés a példatárban</label>
+              <input type="search" id="peldatar-search" class="peldatar-search-input" placeholder="Keresés címre vagy kódra…" autocomplete="off" spellcheck="false">
+            </div>
+            <button type="button" class="btn btn-ghost peldatar-szuro-gomb" id="peldatar-szuro-gomb" aria-expanded="false" aria-controls="peldatar-szuro-panel">Szűrők</button>
+          </div>
+          <aside class="peldatar-szurok" id="peldatar-szuro-panel" aria-label="Szűrők">
+            <fieldset class="peldatar-szuro-csoport">
+              <legend>Témakör</legend>
+              <div class="peldatar-szuro-lista" id="peldatar-filters" role="radiogroup" aria-label="Témakör"></div>
+            </fieldset>
+            <fieldset class="peldatar-szuro-csoport">
+              <legend>Nehézség</legend>
+              <div class="peldatar-szuro-lista" id="peldatar-nehezseg" role="radiogroup" aria-label="Nehézség"></div>
+            </fieldset>
+            <button type="button" class="btn btn-primary peldatar-szuro-kesz" id="peldatar-szuro-kesz">Kész</button>
+          </aside>
+        </div>
+        <div class="peldatar-fo">
+          <div class="peldatar-fej">
+            <p class="peldatar-count" id="peldatar-count" role="status" aria-live="polite"></p>
+            <button type="button" class="peldatar-torles" id="peldatar-torles" hidden>Szűrők törlése</button>
+          </div>
+          <div class="snippet-grid" id="peldatar-grid"></div>
+          <div class="peldatar-ures" id="peldatar-ures" hidden>
+            <p class="peldatar-ures-cim">Nincs a szűrőknek megfelelő példa</p>
+            <p class="peldatar-ures-szoveg">A keresésre és a kiválasztott szűrőkre nem találtunk példaprogramot. Töröld a szűrőket, vagy keress más szóra.</p>
+            <button type="button" class="btn btn-primary" id="peldatar-ures-torles">Szűrők törlése</button>
+          </div>
+          <div class="peldatar-more-wrap">
+            <button type="button" class="btn btn-ghost" id="peldatar-more" hidden>További példák</button>
+          </div>
+        </div>
       </div>
     </div>
   </section>
