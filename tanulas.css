@@ -12,6 +12,9 @@
 .oldal-fej .lede { color: var(--muted); max-width: 70ch; margin: 0; font-size: 1.02rem; line-height: 1.55; }
 .oldal-tartalom { padding: 26px 0 56px; }
 .oldal-tartalom > * + * { margin-top: 20px; }
+/* A tartalmat a JS tölti be: a helyét előre lefoglaljuk, hogy a lábléc a betöltés
+   előtt is a hajtás alatt maradjon, és ne ugorjon (CLS). */
+#app[data-oldal] { min-height: calc(100vh - 240px); }
 
 /* ---------- Kártyák, rácsok ---------- */
 .kartya { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: var(--shadow-sm); }
