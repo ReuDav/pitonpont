@@ -1179,3 +1179,87 @@
   .ch-summary-list { grid-template-columns: minmax(0, 1fr); }
   .ch-summary-actions .btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ---------- R5 csomag: kódírási felület a Kihívás oldalon ----------
+   Zóna-feliratok (Feladat / A kódod / Kimenet), összecsukható feladat,
+   szintaxiskiemelés, aktuális sor és zárójelpár, „Mentve” jelzés,
+   ragadós Futtatás / Ellenőrzés sáv, késleltetett pörgő jelzés. */
+
+/* Zóna-feliratok */
+.ch-zona-feladat::before,
+.ch-editor.ch-zona-kod::before,
+.ch-feedback-wrap.ch-zona-kimenet:not(:empty)::before { display: flex; align-items: center; gap: 7px; font-size: .8125rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.ch-zona-feladat::before { content: "Feladat"; color: var(--muted); margin-bottom: 10px; }
+.ch-zona-feladat::before::before { content: none; }
+.ch-zona-feladat::before { background: none; }
+.ch-zona-feladat, .ch-editor.ch-zona-kod, .ch-feedback-wrap.ch-zona-kimenet { position: relative; }
+.ch-zona-feladat::before, .ch-feedback-wrap.ch-zona-kimenet:not(:empty)::before {
+  background-image: linear-gradient(var(--blue), var(--blue));
+  background-repeat: no-repeat;
+  background-size: 8px 8px;
+  background-position: 0 50%;
+  padding-left: 15px;
+}
+.ch-editor.ch-zona-kod::before {
+  content: "A kódod";
+  padding: 10px 16px 6px;
+  color: #9DBBD3;
+  background-image: linear-gradient(#5FA4DC, #5FA4DC);
+  background-repeat: no-repeat;
+  background-size: 8px 8px;
+  background-position: 16px 50%;
+  padding-left: 31px;
+}
+.ch-feedback-wrap.ch-zona-kimenet:not(:empty)::before { content: "Kimenet"; color: var(--muted); margin-bottom: 8px; }
+
+/* Összecsukható feladat */
+.ch-task-fold { margin-left: 4px; min-height: 44px; padding: 6px 10px; border: 0; border-radius: 8px; background: transparent; color: var(--blue-ink); font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer; }
+.ch-task-fold:hover { background: var(--surface-alt); }
+.ch-task-body[hidden] { display: none; }
+.ch-task.is-csukva h2 { margin-bottom: 2px; }
+
+/* Szintaxiskiemelés a szövegmez\u0151 mögött */
+.ch-kod-ter { position: relative; flex: 1 1 auto; min-width: 0; display: flex; }
+.ch-kod-ter .ch-textarea { width: 100%; }
+.ch-code.ch-kiemelt .ch-textarea { color: transparent; caret-color: var(--yellow); }
+.ch-hatter { position: absolute; inset: 0; margin: 0; overflow: hidden; pointer-events: none; font-family: var(--mono); font-size: .9rem; line-height: var(--ch-lh); white-space: pre; tab-size: 4; padding: 14px 16px 14px 12px; color: #EAF2F8; }
+.ch-hatter-kod { display: block; }
+.ch-hatter .ks-sor { display: inline-block; min-width: 100%; }
+.ch-hatter .ks-akt-sor { background: rgb(255 255 255 / .06); }
+.ch-hatter .ks-zarojel { background: rgb(255 212 59 / .3); border-radius: 2px; color: #FFE08A; }
+.ch-hatter .tok-kw { color: #FFB86B; }
+.ch-hatter .tok-str { color: #A5E6A0; }
+.ch-hatter .tok-num { color: #F7D774; }
+.ch-hatter .tok-com { color: #7F9CB3; font-style: italic; }
+.ch-hatter .tok-fn { color: #7FD1FF; }
+
+/* Lábléc: sor, oszlop, Mentve */
+.ch-editor-status { display: inline-flex; flex-wrap: wrap; gap: 2px 12px; color: #B8D2E6; font-weight: 600; }
+.ch-mentve { color: #9DBBD3; }
+.ch-mentve.is-mentes { color: #FFD98A; }
+
+/* Ragadós Futtatás / Ellenőrzés sáv, gomb-állapot */
+.ch-actions { position: sticky; bottom: 0; z-index: 5; background: var(--surface); padding: 10px 4px; margin: 0 -4px; border-top: 1px solid var(--border); border-radius: 0 0 var(--radius-sm) var(--radius-sm); box-shadow: 0 -6px 16px rgb(20 44 64 / .08); }
+.ch-actions .btn { transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), border-color 120ms var(--ease-out), opacity 120ms var(--ease-out), transform 200ms var(--ease-out); }
+
+/* Késleltetett pörgő jelzés: csak 300 ms után jelenik meg, ha még fut. */
+@keyframes ch-megjelen { to { opacity: 1; } }
+#check-btn.is-busy::before { opacity: 0; animation: ch-spin .7s linear infinite, ch-megjelen 1ms linear 300ms forwards; }
+.ch-busy:not([hidden]) { opacity: 0; animation: ch-megjelen 1ms linear 300ms forwards; }
+
+/* Megerősítő ablak (alapkód visszaállítása) */
+.ks-modal-hatter { position: fixed; inset: 0; z-index: 200; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgb(8 20 32 / .55); }
+.ks-modal { width: 100%; max-width: 440px; padding: 20px; background: var(--surface); color: var(--ink); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-md); }
+.ks-modal-cim { margin: 0 0 8px; font-size: 1.25rem; line-height: 1.25; color: var(--ink); }
+.ks-modal-szoveg { margin: 0 0 16px; line-height: 1.5; color: var(--ink); }
+.ks-modal-gombok { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.ks-modal-gombok .btn { min-height: 44px; }
+
+@media (max-width: 640px) {
+  .ch-actions { padding: 8px 4px; }
+  .ch-task-fold { margin-left: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #check-btn.is-busy::before { animation: none; border-right-color: currentColor; opacity: 1; }
+  .ch-busy:not([hidden]) { animation: none; opacity: 1; }
+}

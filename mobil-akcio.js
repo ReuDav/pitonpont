@@ -14,6 +14,12 @@
     var source = document.getElementById(cfg.source);
     if (!editor || !actions || !source) { return; }
 
+    /* R5: ha a saját gombsor ragadós (a nézet alján marad), nincs szükség
+       külön lebegő gombra – az csak duplázná a műveletet. */
+    try {
+      if (window.getComputedStyle(actions).position === 'sticky') { return; }
+    } catch (e) { /* marad a régi mûködés */ }
+
     var dock = document.createElement('button');
     dock.type = 'button';
     dock.className = 'btn btn-primary mobil-akcio';

@@ -253,6 +253,41 @@
   var timerId = null;
   var gutterLines = 0;
   var praiseIndex = 0;
+
+  /* ---------- R5: kódírás – zónák, szintaxiskiemelés, összecsukható feladat ---------- */
+  var chHatterKod = null;
+  var chPos = null;
+  var chMentve = null;
+  var chTaskFold = null;
+
+  function mostIdo() {
+    var d = new Date();
+    var h = d.getHours();
+    var m = d.getMinutes();
+    return (h < 10 ? '0' : '') + h + ':' + (m < 10 ? '0' : '') + m;
+  }
+
+  function chSorOszlop() {
+    var kod = codeInput.value;
+    var caret = codeInput.selectionStart || 0;
+    var sorok = kod.slice(0, caret).split('\n');
+    return { sor: sorok.length, oszlop: sorok[sorok.length - 1].length + 1, index: sorok.length - 1 };
+  }
+
+  function syncChHatter() {
+    if (!chHatterKod) { return; }
+    chHatterKod.style.transform = 'translate(' + (-codeInput.scrollLeft) + 'px,' + (-codeInput.scrollTop) + 'px)';
+  }
+
+  function kiemelKihivas() {
+    var Szerk = window.PitonSzerkeszto;
+    if (!chHatterKod || !Szerk || !Szerk.kiemelKod) { return; }
+    var a = chSorOszlop();
+    var zar = Szerk.zarojelPar ? Szerk.zarojelPar(codeInput.value, codeInput.selectionStart || 0) : null;
+    chHatterKod.innerHTML = Szerk.kiemelKod(codeInput.value, a.index, zar);
+    syncChHatter();
+    if (chPos) { chPos.textContent = a.sor + '. sor, ' + a.oszlop + '. oszlop'; }
+  }
   var toastTimer = null;
 
   function findTask(id) {
@@ -1110,6 +1145,8 @@
     updateGutter();
     codeInput.scrollTop = 0;
     syncGutter();
+    kiemelKihivas();
+    if (chMentve) { chMentve.textContent = 'Mentve · ' + mostIdo(); }
 
     resetFeedback();
     renderHints();
@@ -1390,6 +1427,11 @@
     state.code[state.current] = codeInput.value;
     updateGutter();
     save();
+    kiemelKihivas();
+    if (chMentve) {
+      chMentve.textContent = 'Mentve · ' + mostIdo();
+      chMentve.classList.remove('is-mentes');
+    }
   }
 
   function insertText(text) {
@@ -1409,6 +1451,79 @@
     onCodeChanged();
     syncGutter();
   }
+
+  (function () {
+    var Szerk = window.PitonSzerkeszto;
+    /* Szintaxiskiemelés rétege a szövegmező mögött. */
+    var codeBox = codeInput && codeInput.closest ? codeInput.closest('.ch-code') : null;
+    if (codeBox) {
+      var ter = document.createElement('div');
+      ter.className = 'ch-kod-ter';
+      codeBox.insertBefore(ter, codeInput);
+      if (Szerk && Szerk.kiemelKod) {
+        var hatter = document.createElement('pre');
+        hatter.className = 'ch-hatter';
+        hatter.setAttribute('aria-hidden', 'true');
+        chHatterKod = document.createElement('code');
+        chHatterKod.className = 'ch-hatter-kod';
+        hatter.appendChild(chHatterKod);
+        ter.appendChild(hatter);
+        codeBox.classList.add('ch-kiemelt');
+      }
+      ter.appendChild(codeInput);
+    }
+    /* Lábléc: sor és oszlop, „Mentve” jelzés. */
+    var foot = codeInput.closest ? (codeInput.closest('.ch-editor') || document).querySelector('.ch-editor-foot') : null;
+    if (foot) {
+      var status = document.createElement('span');
+      status.className = 'ch-editor-status';
+      chPos = document.createElement('span');
+      chPos.className = 'ch-pos';
+      chPos.textContent = '1. sor, 1. oszlop';
+      chMentve = document.createElement('span');
+      chMentve.className = 'ch-mentve';
+      chMentve.setAttribute('role', 'status');
+      status.appendChild(chPos);
+      status.appendChild(chMentve);
+      foot.insertBefore(status, foot.firstChild);
+    }
+    /* Összecsukható feladat + zóna-feliratok. */
+    var taskEl = document.querySelector('.ch-task');
+    if (taskEl) {
+      taskEl.classList.add('ch-zona', 'ch-zona-feladat');
+      var top = taskEl.querySelector('.ch-task-top');
+      var body = document.createElement('div');
+      body.className = 'ch-task-body';
+      body.id = 'ch-task-body';
+      ['.ch-statement', '.ch-spec', '.ch-files', '.ch-sample'].forEach(function (sel) {
+        var n = taskEl.querySelector(sel);
+        if (n) { body.appendChild(n); }
+      });
+      if (body.firstChild) { taskEl.appendChild(body); }
+      if (top) {
+        chTaskFold = document.createElement('button');
+        chTaskFold.type = 'button';
+        chTaskFold.className = 'ch-task-fold';
+        chTaskFold.textContent = 'Összecsukás';
+        chTaskFold.setAttribute('aria-expanded', 'true');
+        chTaskFold.setAttribute('aria-controls', 'ch-task-body');
+        chTaskFold.addEventListener('click', function () {
+          var csukva = taskEl.classList.toggle('is-csukva');
+          body.hidden = csukva;
+          chTaskFold.textContent = csukva ? 'Kinyitás' : 'Összecsukás';
+          chTaskFold.setAttribute('aria-expanded', csukva ? 'false' : 'true');
+        });
+        top.appendChild(chTaskFold);
+      }
+      var edEl = document.querySelector('.ch-editor');
+      if (edEl) { edEl.classList.add('ch-zona', 'ch-zona-kod'); }
+      if (feedback && feedback.classList) { feedback.classList.add('ch-zona-kimenet'); }
+    }
+    ['keyup', 'click', 'select', 'focus', 'mouseup'].forEach(function (nev) {
+      codeInput.addEventListener(nev, kiemelKihivas);
+    });
+    codeInput.addEventListener('scroll', syncChHatter);
+  }());
 
   codeInput.addEventListener('input', onCodeChanged);
   codeInput.addEventListener('scroll', syncGutter);
@@ -1675,16 +1790,32 @@
     } catch (e) { /* marad a hely */ }
   });
 
-  resetBtn.addEventListener('click', function () {
-    if (busy || !state || state.finished) { return; }
-    var task = currentTask();
+  function alaphelyzet(task) {
     codeInput.value = task.starter;
     state.code[task.id] = task.starter;
     gutterLines = 0;
     updateGutter();
     resetFeedback();
+    kiemelKihivas();
     save();
+    if (chMentve) { chMentve.textContent = 'Mentve · ' + mostIdo(); }
     focusQuietly(codeInput);
+  }
+
+  resetBtn.addEventListener('click', function () {
+    if (busy || !state || state.finished) { return; }
+    var task = currentTask();
+    /* R5: visszaállítás csak megerősítés után. */
+    if (window.PitonSzerkeszto && window.PitonSzerkeszto.megerosito) {
+      window.PitonSzerkeszto.megerosito({
+        cim: 'Visszaállítod az alapkódot?',
+        szoveg: 'A most beírt kód elvész, és a feladat eredeti alapkódja kerül vissza. Az eddigi próbáid eredménye megmarad.',
+        ok: 'Alapkód visszaállítása',
+        onOk: function () { alaphelyzet(task); }
+      });
+    } else {
+      alaphelyzet(task);
+    }
   });
 
   finishBtn.addEventListener('click', function () {

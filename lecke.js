@@ -637,7 +637,57 @@
       cimek.appendChild(UI.cimke('Nehézség: ' + k.nehezseg + '/3'));
       ut.appendChild(cimek);
     }
-    kartya.appendChild(ut);
+    /* R5: három feliratozott zóna – Feladat / A kódod / Kimenet. */
+    var zonaDoboz = el('div', 'zona-racs');
+    zonaDoboz.setAttribute('data-zona', 'feladat');
+
+    /* Mobil fülek: Feladat / Kód / Kimenet. */
+    var fulek = el('div', 'zona-fulek');
+    fulek.setAttribute('role', 'tablist');
+    fulek.setAttribute('aria-label', 'A kódírás részei');
+    [['feladat', 'Feladat'], ['kod', 'Kód'], ['kimenet', 'Kimenet']].forEach(function (f) {
+      var fb = el('button', 'zona-ful', f[1]);
+      fb.type = 'button';
+      fb.setAttribute('role', 'tab');
+      fb.setAttribute('data-ful', f[0]);
+      fb.addEventListener('click', function () { zonaValt(f[0]); });
+      fulek.appendChild(fb);
+    });
+    kartya.appendChild(fulek);
+
+    function zonaValt(nev) {
+      zonaDoboz.setAttribute('data-zona', nev);
+      Array.prototype.forEach.call(fulek.children, function (b) {
+        var aktiv = b.getAttribute('data-ful') === nev;
+        b.setAttribute('aria-selected', aktiv ? 'true' : 'false');
+        b.classList.toggle('is-aktiv', aktiv);
+      });
+    }
+
+    /* 1. zóna: Feladat – összecsukható. */
+    var feladatZona = el('section', 'zona zona-feladat');
+    feladatZona.setAttribute('aria-label', 'Feladat');
+    var fzFej = el('div', 'zona-fej');
+    fzFej.appendChild(el('h3', 'zona-cim', 'Feladat'));
+    var csukGomb = UI.btn('Összecsukás', 'btn btn-small btn-ghost zona-csuk');
+    csukGomb.type = 'button';
+    csukGomb.setAttribute('aria-expanded', 'true');
+    csukGomb.setAttribute('aria-controls', 'lecke-feladat-torzs');
+    fzFej.appendChild(csukGomb);
+    feladatZona.appendChild(fzFej);
+    var fzTorzs = el('div', 'zona-torzs');
+    fzTorzs.id = 'lecke-feladat-torzs';
+
+    var ut = el('div');
+    ut.appendChild(el('h4', 'zona-feladat-cim', lecke.cim + ' – kihívás'));
+    String(k.utasitas).split('\n').forEach(function (sor) { ut.appendChild(el('p', '', sor)); });
+    if (lecke.tagek && lecke.tagek.tipus) {
+      var cimek = el('div', 'cimke-sor');
+      (lecke.tagek.tipus || []).forEach(function (tp) { cimek.appendChild(UI.cimke(tp, 'cimke-kiemelt')); });
+      cimek.appendChild(UI.cimke('Nehézség: ' + k.nehezseg + '/3'));
+      ut.appendChild(cimek);
+    }
+    fzTorzs.appendChild(ut);
 
     var minta = el('div', 'racs racs-2');
     var m1 = el('div', 'viz-panel');
@@ -648,19 +698,35 @@
     m2.appendChild(el('h3', '', 'Minta kimenet'));
     m2.appendChild(el('div', 'viz-ertek', k.minta.kimenet));
     minta.appendChild(m2);
-    kartya.appendChild(minta);
-    kartya.appendChild(el('p', 'apro', 'A tesztek a teljes kimenetet hasonlítják össze; a sorvégi szóközök és a záró üres sorok nem számítanak. A „Futtatás” csak kipróbál, az „Ellenőrzés” értékel: látható és rejtett tesztekkel, részpontszámmal.'));
+    fzTorzs.appendChild(minta);
+    fzTorzs.appendChild(el('p', 'apro', 'A tesztek a teljes kimenetet hasonlítják össze; a sorvégi szóközök és a záró üres sorok nem számítanak. A „Futtatás” csak kipróbál, az „Ellenőrzés” értékel: látható és rejtett tesztekkel, részpontszámmal.'));
+    feladatZona.appendChild(fzTorzs);
+    csukGomb.addEventListener('click', function () {
+      var csukva = feladatZona.classList.toggle('is-csukva');
+      fzTorzs.hidden = csukva;
+      csukGomb.textContent = csukva ? 'Kinyitás' : 'Összecsukás';
+      csukGomb.setAttribute('aria-expanded', csukva ? 'false' : 'true');
+    });
+    zonaDoboz.appendChild(feladatZona);
+
+    /* 2. zóna: A kódod – a legnagyobb terület. */
+    var kodZona = el('section', 'zona zona-kod');
+    kodZona.setAttribute('aria-label', 'A kódod');
+    var kzFej = el('div', 'zona-fej');
+    kzFej.appendChild(el('h3', 'zona-cim', 'A kódod'));
+    kodZona.appendChild(kzFej);
 
     var szerkesztoHely = el('div');
     var editor = window.PitonSzerkeszto.letrehoz(szerkesztoHely, {
-      kod: lAllapot.kod || k.starter, cim: 'megoldas.py',
+      kod: lAllapot.kod || k.starter, cim: 'megoldas.py', mentve: true, alapkod: k.starter, magassag: 260,
       onFuttat: function () { futtat(); },
-      onValtozas: function (szoveg) { lAllapot.kod = szoveg; mentIdozit(); }
+      onValtozas: function (szoveg) { lAllapot.kod = szoveg; mentIdozit(); },
+      onAlaphelyzet: function () { lAllapot.kod = k.starter; ment(); editor.mentve(); }
     });
-    var mentIdozit = (function () { var t = null; return function () { clearTimeout(t); t = setTimeout(ment, 500); }; }());
-    kartya.appendChild(szerkesztoHely);
+    var mentIdozit = (function () { var t = null; return function () { clearTimeout(t); t = setTimeout(function () { ment(); editor.mentve(); }, 500); }; }());
+    kodZona.appendChild(szerkesztoHely);
 
-    var bemenetDoboz = el('div');
+    var bemenetDoboz = el('div', 'zona-bemenet');
     var bemenetCimke = el('label', 'apro', 'Bemenet a Futtatáshoz (a minta be van írva):');
     bemenetCimke.style.display = 'block';
     var bemenet = el('textarea');
@@ -670,20 +736,77 @@
     bemenet.style.cssText = 'width:100%;padding:9px 12px;margin:4px 0 8px;border:1px solid var(--border-strong);border-radius:10px;font-family:var(--mono);font-size:16px;background:var(--surface);color:var(--ink);resize:vertical;';
     bemenetDoboz.appendChild(bemenetCimke);
     bemenetDoboz.appendChild(bemenet);
-    kartya.appendChild(bemenetDoboz);
+    kodZona.appendChild(bemenetDoboz);
+    zonaDoboz.appendChild(kodZona);
 
-    var gombSor = el('div', 'gomb-sor');
-    var futtGomb = UI.btn('▶ Futtatás', 'btn btn-ghost btn-nagy');
-    var ellenorizGomb = UI.btn('✓ Ellenőrzés', 'btn btn-primary btn-nagy');
-    gombSor.appendChild(futtGomb);
-    gombSor.appendChild(ellenorizGomb);
-    kartya.appendChild(gombSor);
-
-    var kimenetDoboz = el('div');
+    /* 3. zóna: Kimenet. */
+    var kimenetZona = el('section', 'zona zona-kimenet');
+    kimenetZona.setAttribute('aria-label', 'Kimenet');
+    var kzKimenetFej = el('div', 'zona-fej');
+    kzKimenetFej.appendChild(el('h3', 'zona-cim', 'Kimenet'));
+    var allapotChip = el('span', 'kimenet-chip');
+    allapotChip.hidden = true;
+    kzKimenetFej.appendChild(allapotChip);
+    kimenetZona.appendChild(kzKimenetFej);
+    var kimenetDoboz = el('div', 'kimenet-torzs');
     var eredmenyDoboz = el('div');
     eredmenyDoboz.setAttribute('aria-live', 'polite');
-    kartya.appendChild(kimenetDoboz);
-    kartya.appendChild(eredmenyDoboz);
+    var uresAllapot = el('div', 'kimenet-ures');
+    var uresIkon = el('span', 'ku-ikon', '▷');
+    uresIkon.setAttribute('aria-hidden', 'true');
+    uresAllapot.appendChild(uresIkon);
+    uresAllapot.appendChild(el('p', '', 'Még nincs kimenet. Írd meg a kódot, majd nyomd meg a Futtatást vagy az Ellenőrzést – az eredmény itt jelenik meg.'));
+    kimenetDoboz.appendChild(uresAllapot);
+    kimenetZona.appendChild(kimenetDoboz);
+    kimenetZona.appendChild(eredmenyDoboz);
+    zonaDoboz.appendChild(kimenetZona);
+    kartya.appendChild(zonaDoboz);
+
+    /* Állandó (ragadós) Futtatás / Ellenőrzés sáv. */
+    var gombSor = el('div', 'gomb-sor lepes-akcio-sav');
+    var futtGomb = UI.btn('▶ Futtatás', 'btn btn-ghost btn-nagy akcio-futt');
+    futtGomb.type = 'button';
+    futtGomb.id = 'lecke-futtat';
+    var ellenorizGomb = UI.btn('✓ Ellenőrzés', 'btn btn-primary btn-nagy akcio-ellenoriz');
+    ellenorizGomb.type = 'button';
+    ellenorizGomb.id = 'lecke-ellenoriz';
+    gombSor.appendChild(futtGomb);
+    gombSor.appendChild(ellenorizGomb);
+    gombSor.appendChild(el('span', 'apro akcio-mell', 'Futtatás: kipróbál · Ellenőrzés: értékel'));
+    kartya.appendChild(gombSor);
+    zonaValt('feladat');
+
+    /* Gomb-állapot: azonnali letiltás, a pörgő jelzés csak 300 ms után jelenik meg. */
+    var lassuIdozit = {};
+    function gombAllapot(gomb, aktiv) {
+      gomb.disabled = aktiv;
+      gomb.classList.toggle('is-fut', aktiv);
+      if (aktiv) {
+        clearTimeout(lassuIdozit[gomb.id]);
+        lassuIdozit[gomb.id] = setTimeout(function () {
+          if (gomb.classList.contains('is-fut')) { gomb.classList.add('is-lassu'); }
+        }, 300);
+      } else {
+        clearTimeout(lassuIdozit[gomb.id]);
+        gomb.classList.remove('is-lassu');
+      }
+    }
+
+    function kimenetKi(szoveg) {
+      kimenetDoboz.hidden = false;
+      kimenetDoboz.textContent = '';
+      if (szoveg === '' || szoveg === null || szoveg === undefined) {
+        var u = el('div', 'kimenet-ures');
+        var ik = el('span', 'ku-ikon', '▷');
+        ik.setAttribute('aria-hidden', 'true');
+        u.appendChild(ik);
+        u.appendChild(el('p', '', 'A program lefutott, de nem írt ki semmit.'));
+        kimenetDoboz.appendChild(u);
+        return;
+      }
+      kimenetDoboz.appendChild(el('p', 'kimenet-felirat', 'Kimenet'));
+      kimenetDoboz.appendChild(el('pre', 'kod-blokk', szoveg));
+    }
 
     var leckeFeladatId = 'lecke:' + lecke.id;
     var feladatAllapot = state.feladatok[leckeFeladatId] || null;
@@ -752,41 +875,48 @@
     }
 
     function futtat() {
-      futtGomb.disabled = true;
+      if (futtGomb.disabled) { return; }
+      gombAllapot(futtGomb, true);
+      kimenetDoboz.hidden = false;
       kimenetDoboz.textContent = '';
       kimenetDoboz.appendChild(el('p', 'apro', 'Fut… (első alkalommal a Python betöltése 2–5 másodperc lehet)'));
+      allapotChip.hidden = true;
       window.PitonFut.run(editor.ertek(), bemenet.value, { idokorlat: 3 }).then(function (r) {
-        futtGomb.disabled = false;
-        kimenetDoboz.textContent = '';
+        gombAllapot(futtGomb, false);
         if (r.error) {
           mukoS.hiba = r.error;
-          editor.hibasSor(r.error.line || 0);
+          kimenetDoboz.textContent = '';
           kimenetDoboz.appendChild(UI.hibaDoboz(r.error, { kod: editor.ertek(), valtozok: r.error.valtozok || [] }));
+          editor.hibasSor(r.error.line || 0);
+          zonaValt('kod');
         } else {
           mukoS.hiba = null;
           editor.hibasSor(0);
-          kimenetDoboz.appendChild(el('p', 'apro', 'Kimenet:'));
-          kimenetDoboz.appendChild(el('pre', 'kod-blokk', r.output === '' ? '(a program nem írt ki semmit)' : r.output));
+          kimenetKi(r.output);
+          zonaValt('kimenet');
         }
       }).catch(function (hiba) {
-        futtGomb.disabled = false;
+        gombAllapot(futtGomb, false);
         kimenetDoboz.textContent = '';
         kimenetDoboz.appendChild(el('p', 'hibajelzes', 'A Python motor most nem érhető el: ' + ((hiba && hiba.message) || 'ismeretlen hiba')));
+        zonaValt('kimenet');
       });
     }
 
     function ellenoriz() {
-      ellenorizGomb.disabled = true;
-      futtGomb.disabled = true;
-      kimenetDoboz.textContent = '';
+      if (ellenorizGomb.disabled) { return; }
+      gombAllapot(ellenorizGomb, true);
+      gombAllapot(futtGomb, true);
+      kimenetDoboz.hidden = true;
+      allapotChip.hidden = true;
       eredmenyDoboz.textContent = '';
       eredmenyDoboz.appendChild(el('p', 'apro', 'Tesztek futtatása… (első alkalommal a Python betöltése 2–5 másodperc lehet)'));
       var tesztek = tesztekListaja();
       var kod = editor.ertek();
       lAllapot.kod = kod;
       window.PitonFut.tests(kod, tesztek, { idokorlat: 2, osszIdo: 6 }).then(function (eredmenyek) {
-        ellenorizGomb.disabled = false;
-        futtGomb.disabled = false;
+        gombAllapot(ellenorizGomb, false);
+        gombAllapot(futtGomb, false);
         var ertek = E.ertekel(tesztek, eredmenyek);
         var hibak = [];
         var elsoHiba = null;
@@ -813,6 +943,13 @@
         tippRajzol();
         eredmenyDoboz.textContent = '';
         eredmenyDoboz.appendChild(UI.tesztekDoboz(ertek));
+        allapotChip.hidden = false;
+        allapotChip.className = 'kimenet-chip ' + (ertek.sikeres ? 'is-jo' : 'is-hibas');
+        allapotChip.textContent = (ertek.sikeres ? '✓ ' : '✗ ') + ertek.atment + ' / ' + ertek.osszes + ' teszt';
+        if (!ertek.sikeres) {
+          eredmenyDoboz.appendChild(el('p', 'apro', 'A zöld teszt teljesült. A pirosnál a várt és a kapott kimenetet látod – a rejtett teszt részleteit nem mutatjuk meg.'));
+        }
+        zonaValt('kimenet');
         if (elsoHiba) {
           mukoS.hiba = elsoHiba;
           editor.hibasSor(elsoHiba.line || 0);
@@ -838,8 +975,8 @@
           eredmenyDoboz.appendChild(tipp);
         }
       }).catch(function (hiba) {
-        ellenorizGomb.disabled = false;
-        futtGomb.disabled = false;
+        gombAllapot(ellenorizGomb, false);
+        gombAllapot(futtGomb, false);
         eredmenyDoboz.textContent = '';
         eredmenyDoboz.appendChild(el('p', 'hibajelzes', 'A Python motor most nem érhető el: ' + ((hiba && hiba.message) || 'ismeretlen hiba') + ' Próbáld újra kicsit később.'));
       });

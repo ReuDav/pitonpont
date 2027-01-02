@@ -1006,11 +1006,28 @@
       dbgVars.textContent = '';
       var vars = step.vars || [];
       if (dbgVarsEmpty) { dbgVarsEmpty.hidden = vars.length > 0; }
+      /* R5: változás-kiemelés – ami az előzó lépéshez képest új vagy módosult. */
+      var elozoMap = {};
+      if (dbg.index > 0 && dbg.steps[dbg.index - 1]) {
+        (dbg.steps[dbg.index - 1].vars || []).forEach(function (elozo) { elozoMap[elozo[0]] = elozo[1]; });
+      }
       vars.forEach(function (item) {
         var tr = document.createElement('tr');
         var name = document.createElement('td');
         name.className = 'fd-var-name';
         name.textContent = item[0];
+        if (dbg.index > 0) {
+          var uj = !Object.prototype.hasOwnProperty.call(elozoMap, item[0]);
+          var modositott = !uj && elozoMap[item[0]] !== item[1];
+          if (uj || modositott) {
+            tr.className = 'is-valtozott';
+            tr.setAttribute('data-valtozas', uj ? 'uj' : 'modositott');
+            var jel = document.createElement('span');
+            jel.className = 'fd-var-jel';
+            jel.textContent = uj ? 'új' : 'változott';
+            name.appendChild(jel);
+          }
+        }
         var value = document.createElement('td');
         value.className = 'fd-var-value';
         var valueCode = document.createElement('code');
@@ -1042,6 +1059,19 @@
     renderStep(true);
   }
 
+  /* R5: feliratozott debugger-vezérlők. */
+  if (dbgPrev) {
+    dbgPrev.textContent = '← Előző lépés';
+    dbgPrev.setAttribute('aria-label', 'Előző lépés a programban');
+  }
+  if (dbgNext) {
+    dbgNext.textContent = 'Következő lépés →';
+    dbgNext.setAttribute('aria-label', 'Következő lépés a programban');
+  }
+  if (dbgEnd) {
+    dbgEnd.textContent = 'Ugrás a végére';
+    dbgEnd.setAttribute('aria-label', 'Ugrás a program utolsó lépésére');
+  }
   if (dbgPrev) { dbgPrev.addEventListener('click', function () { stepDebugger(-1); }); }
   if (dbgNext) { dbgNext.addEventListener('click', function () { stepDebugger(1); }); }
   if (dbgEnd) {

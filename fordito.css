@@ -723,3 +723,13 @@
 @media (prefers-reduced-motion: reduce) {
   .fd-line-hl { transition: none; }
 }
+
+/* ---------- R5 csomag: debugger ----------
+   Feliratozott vezérlők és változás-kiemelés az előző lépéshez képest. */
+.fd-dbg-controls { align-items: center; }
+.fd-dbg-controls .btn { min-height: 44px; }
+.fd-vars tr.is-valtozott td { background: rgb(255 212 59 / .16); }
+.fd-vars tr.is-valtozott .fd-var-name { box-shadow: inset 3px 0 0 var(--warn); font-weight: 700; }
+.fd-var-jel { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 999px; font-size: .6875rem; font-weight: 700; letter-spacing: .03em; text-transform: uppercase; color: var(--warn); background: var(--warn-bg); vertical-align: 1px; white-space: nowrap; }
+html[data-theme="dark"] .fd-vars tr.is-valtozott td { background: rgb(255 212 59 / .1); }
+html[data-theme="dark"] .fd-var-jel { color: #FFE59A; background: rgb(255 212 59 / .14); }
