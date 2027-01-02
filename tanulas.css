@@ -236,3 +236,68 @@ html[data-theme="dark"] .tutor-uzenet--tanulo { color: #07131E; }
 @media (prefers-reduced-motion: reduce) {
   .tanulas-oldal *, .tanulas-oldal *::before, .tanulas-oldal *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; scroll-behavior: auto !important; }
 }
+
+/* ---------- R4 csomag: leckék oldala ----------
+   Lecke-cél, léptető (kész / aktuális / következő), kódrészlet fejléc,
+   egységes tipp-doboz és „Most már tudod” záró kártya. */
+
+/* Lecke-cél */
+.lecke-cel { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 0; padding: 12px 14px; background: var(--surface-alt); border: 1px solid var(--border); border-left: 4px solid var(--blue); border-radius: 12px; color: var(--ink); line-height: 1.5; }
+.lecke-cel .lc-ikon { flex: none; font-size: 1.1rem; line-height: 1.5; }
+.lecke-cel p { margin: 0; }
+
+/* Léptető */
+.lecke-lepesek .lepes-aktualis { display: none; }
+.lecke-lepesek .lepes-stepper { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.lecke-lepesek .lepes-stepper button { justify-content: flex-start; gap: 10px; }
+.lecke-lepesek .lepes-stepper .ls-jel { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; font-size: .8125rem; font-weight: 700; line-height: 1; border: 1.5px solid var(--border-strong); color: var(--muted); background: var(--surface); }
+.lecke-lepesek .lepes-stepper .ls-szoveg { flex: 1; min-width: 0; }
+.lecke-lepesek .lepes-stepper .ls-kesz { color: var(--muted); }
+.lecke-lepesek .lepes-stepper .ls-kesz .ls-jel { border-color: var(--ok); color: var(--ok); background: var(--ok-bg); }
+.lecke-lepesek .lepes-stepper .ls-kesz:hover { color: var(--ink); }
+.lecke-lepesek .lepes-stepper button[aria-current="step"] { background: var(--blue); color: #fff; font-weight: 700; }
+.lecke-lepesek .lepes-stepper button[aria-current="step"] .ls-jel { background: #fff; border-color: #fff; color: var(--blue-ink); }
+html[data-theme="dark"] .lecke-lepesek .lepes-stepper button[aria-current="step"] { color: #07131E; }
+html[data-theme="dark"] .lecke-lepesek .lepes-stepper button[aria-current="step"] .ls-jel { background: #07131E; border-color: #07131E; color: #CFE4F5; }
+
+/* Kódrészlet fejléc + Kód másolása / Megnyitás a szerkesztőben */
+.kod-doboz { border: 1px solid var(--border); border-radius: var(--radius-sm); overflow: hidden; margin: 10px 0; background: var(--surface); }
+.kod-doboz .kod-fejlec { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; padding: 6px 8px 6px 14px; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+.kod-doboz .kod-fajl { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-size: .875rem; color: var(--muted); }
+.kod-doboz .kod-pont { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok); }
+.kod-doboz .kod-gombok { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.kod-doboz .kod-gombok .btn { min-height: 44px; }
+.kod-doboz .kod-gombok .btn.is-copied { color: var(--ok); border-color: var(--ok); }
+.kod-doboz pre.kod-blokk { margin: 0; border-radius: 0; }
+.kod-doboz .viz-kod { padding: 12px 14px; }
+
+/* Egységes tipp-doboz */
+.tipp-doboz { background: var(--yellow-pale); border: 1px solid var(--border); border-left: 4px solid var(--yellow); border-radius: var(--radius-sm); padding: 12px 14px; color: var(--ink); line-height: 1.5; margin: 10px 0; }
+.tipp-doboz .td-ikon { margin-right: 6px; }
+.tipp-doboz .td-cim { font-weight: 700; }
+.tipp-doboz.tipp-letra { margin-top: 16px; padding: 16px; }
+.tipp-doboz.tipp-letra > h3 { margin-top: 0; }
+
+/* „Most már tudod” záró kártya */
+.most-mar-tudod { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; margin-top: 16px; padding: 16px 18px; background: var(--surface); border: 2px solid var(--ok); border-radius: var(--radius); }
+.most-mar-tudod .mmt-szoveg { flex: 1 1 240px; min-width: 0; }
+.most-mar-tudod .mmt-cim { display: flex; gap: 8px; align-items: baseline; margin: 0 0 2px; color: var(--ink); line-height: 1.4; }
+.most-mar-tudod .mmt-ikon { flex: none; color: var(--ok); font-weight: 800; }
+.most-mar-tudod .mmt-szoveg .apro { margin: 0; }
+.most-mar-tudod .btn { min-height: 44px; }
+.siker .siker-tudom { margin: 6px 0 0; font-weight: 600; }
+
+@media (max-width: 900px) {
+  .lecke-lepesek .lepes-aktualis { display: block; margin: 2px 6px 8px; font-size: .875rem; font-weight: 600; color: var(--muted); }
+  .lecke-lepesek .lepes-stepper { flex-direction: row; flex-wrap: nowrap; gap: 4px; overflow-x: auto; padding-bottom: 2px; }
+  .lecke-lepesek .lepes-stepper li { flex: 0 0 auto; }
+  .lecke-lepesek .lepes-stepper button { width: auto; padding: 6px 8px; justify-content: center; }
+  .lecke-lepesek .lepes-stepper .ls-szoveg { display: none; }
+  .lecke-lepesek .lepes-stepper .ls-jel { width: 32px; height: 32px; font-size: .875rem; }
+}
+@media (max-width: 480px) {
+  .most-mar-tudod { padding: 14px; }
+  .most-mar-tudod .btn { width: 100%; }
+  .kod-doboz .kod-gombok { width: 100%; }
+  .kod-doboz .kod-fejlec { padding: 8px 10px; }
+}

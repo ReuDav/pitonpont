@@ -29,6 +29,108 @@
     { id: 'srs', cim: 'Ismétlés' }
   ];
 
+  /* R4: lecke-cél és „Most már tudod” – a lecke tartalmából, leckénként. */
+  var LECKE_CEL = {
+    'elso-program': { cel: 'kiírni szöveget és számot a képernyőre, és megérteni, mit csinál a print().', tudom: 'kiírsz szöveget és számot a képernyőre, és tudod, mit csinál a print().' },
+    'valtozok': { cel: 'értéket tenni változóba, beolvasni a felhasználótól az input()-tal, és számmá alakítani az int()-tel.', tudom: 'értéket teszel változóba, beolvasol a felhasználótól, és számot csinálsz belőle az int()-tel.' },
+    'feltetel': { cel: 'if, elif és else ágakkal feltételhez kötni, melyik kód fusson le.', tudom: 'if, elif és else ágakkal feltételhez kötöd, melyik kód fusson le.' },
+    'ciklus-osszegzes': { cel: 'for és while ciklussal bejárni a számokat, és összegzéssel eredményt számolni.', tudom: 'for és while ciklussal bejársz értékeket, és összeget számolsz velük.' },
+    'lista': { cel: 'több értéket listában tárolni, indexelni, appenddel bővíteni, és kiválogatni a feltételnek megfelelő elemeket.', tudom: 'listában tárolsz értékeket, indexelsz, appenddel bővítesz, és kiválogatsz belőle.' },
+    'fuggveny': { cel: 'saját függvényt írni def-fel, paraméterrel és return értékkel.', tudom: 'saját függvényt írsz def-fel, paraméterrel és return értékkel.' },
+    'szotar': { cel: 'kulcs–érték párokat szótárban tárolni, és kulccsal vagy get()-tel biztonságosan kiolvasni őket.', tudom: 'szótárban kulcs–érték párokat tárolsz, és get()-tel biztonságosan olvasol ki értéket.' },
+    'fajlbeolvasas': { cel: 'szövegfájlt megnyitni, soronként beolvasni, és az adatokat feldolgozni.', tudom: 'fájlt nyitsz meg, soronként beolvasol, és feldolgozod az adatokat.' }
+  };
+
+  /* R4: egyszeri pulzálás (a styles.css .piton-pulz szabálya; csökkentett mozgásnál azonnali). */
+  function pulz(elem) {
+    if (!elem || !elem.classList) { return; }
+    elem.classList.remove('piton-pulz');
+    void elem.offsetWidth;
+    elem.classList.add('piton-pulz');
+  }
+
+  /* R4: kód másolása a vágólapra, régi böngészőkre tartalékkal. */
+  function regiMasolas(szoveg, kesz, gomb) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = szoveg;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var sikerult = document.execCommand('copy');
+      ta.remove();
+      if (sikerult) { kesz(); } else { UI.toast('A másolás nem sikerült. Jelöld ki a kódot, és másold ki kézzel.'); }
+    } catch (e) {
+      UI.toast('A másolás nem sikerült. Jelöld ki a kódot, és másold ki kézzel.');
+    }
+  }
+
+  function kodMasol(szoveg, gomb) {
+    function kesz() {
+      gomb.classList.add('is-copied');
+      gomb.textContent = 'Másolva ✓';
+      pulz(gomb);
+      setTimeout(function () { gomb.classList.remove('is-copied'); gomb.textContent = 'Kód másolása'; }, 1600);
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(szoveg).then(kesz, function () { regiMasolas(szoveg, kesz, gomb); });
+    } else {
+      regiMasolas(szoveg, kesz, gomb);
+    }
+  }
+
+  /* R4: a kód megnyitása a Fordítóban (a fordító a saját mentett kódját olvassa be). */
+  function forditoMegnyit(kod, bemenet) {
+    try {
+      window.localStorage.setItem('pitonpont-fordito-v1', kod);
+      if (bemenet) { window.localStorage.setItem('pitonpont-fordito-v1-stdin', bemenet); }
+    } catch (e) { /* privát mód: a fordító az alapértelmezett kóddal nyílik */ }
+    window.location.href = 'fordito.html';
+  }
+
+  /* R4: kódrészlet fejléce (fájlnév + Kód másolása + Megnyitás a szerkesztőben). */
+  function kodFejlec(szoveg, opciok) {
+    opciok = opciok || {};
+    var fejlec = el('div', 'kod-fejlec');
+    var fajl = el('span', 'kod-fajl');
+    var pont = el('span', 'kod-pont');
+    pont.setAttribute('aria-hidden', 'true');
+    fajl.appendChild(pont);
+    fajl.appendChild(document.createTextNode(opciok.fajl || 'pelda.py'));
+    fejlec.appendChild(fajl);
+    var gombok = el('span', 'kod-gombok');
+    var masol = UI.btn('Kód másolása', 'btn btn-small btn-ghost');
+    masol.type = 'button';
+    masol.addEventListener('click', function () { kodMasol(szoveg, masol); });
+    gombok.appendChild(masol);
+    if (opciok.megnyitas) {
+      var nyit = UI.btn('Megnyitás a szerkesztőben', 'btn btn-small btn-ghost');
+      nyit.type = 'button';
+      nyit.addEventListener('click', function () { forditoMegnyit(szoveg, opciok.bemenet || ''); });
+      gombok.appendChild(nyit);
+    }
+    fejlec.appendChild(gombok);
+    return fejlec;
+  }
+
+  function kodBlokk(kod, opciok) {
+    var doboz = el('div', 'kod-doboz');
+    doboz.appendChild(kodFejlec(kod, opciok));
+    doboz.appendChild(el('pre', 'kod-blokk', kod));
+    return doboz;
+  }
+
+  /* R4: egységes tipp-doboz. */
+  function tippDoboz(szoveg, cim) {
+    var d = el('div', 'tipp-doboz');
+    d.appendChild(el('span', 'td-ikon', '💡'));
+    if (cim) { d.appendChild(el('strong', 'td-cim', cim + ' ')); }
+    d.appendChild(document.createTextNode(szoveg));
+    return d;
+  }
+
   function leckeSorrend() {
     var out = [];
     T.modulok.forEach(function (m) { m.leckek.forEach(function (id) { out.push(id); }); });
@@ -83,6 +185,18 @@
     var h = el('h2', '', lecke.cim);
     h.style.margin = '10px 0 6px';
     k.appendChild(h);
+    var cel = LECKE_CEL[lecke.id];
+    if (cel) {
+      var celDoboz = el('div', 'lecke-cel');
+      var celIkon = el('span', 'lc-ikon', '🎯');
+      celIkon.setAttribute('aria-hidden', 'true');
+      celDoboz.appendChild(celIkon);
+      var celP = el('p');
+      celP.appendChild(el('strong', '', 'Ebben a leckében megtanulod: '));
+      celP.appendChild(document.createTextNode(cel.cel));
+      celDoboz.appendChild(celP);
+      k.appendChild(celDoboz);
+    }
     var allapot = el('div', 'allapot-pont');
     allapot.appendChild(UI.pontSav(Math.min(LEPESEK.length, lAllapot.lepes || 0) + (lAllapot.kesz ? 0 : 0), LEPESEK.length));
     allapot.appendChild(el('span', 'apro', Math.min(LEPESEK.length, lAllapot.lepes || 0) + ' / ' + LEPESEK.length + ' lépés'));
@@ -97,19 +211,30 @@
   function navRajzol() {
     navDoboz.textContent = '';
     navDoboz.appendChild(el('h2', '', 'A lecke lépései'));
-    var ol = el('ol');
+    navDoboz.appendChild(el('p', 'lepes-aktualis', (lepesIndex + 1) + ' / ' + LEPESEK.length + ' lépés · ' + LEPESEK[lepesIndex].cim));
+    var ol = el('ol', 'lepes-stepper');
+    var aktualisGomb = null;
     LEPESEK.forEach(function (lp, index) {
       var li = el('li');
       var b = el('button');
       b.type = 'button';
-      if (index === lepesIndex) { b.setAttribute('aria-current', 'step'); }
-      b.appendChild(el('span', 'lep-szoveg', (index + 1) + '. ' + lp.cim));
-      if (index < lepesIndex || (index === lepesIndex)) { b.appendChild(el('span', 'lep-jel', index < lepesIndex ? '✓' : '•')); }
+      var kesz = index < lepesIndex;
+      var aktualis = index === lepesIndex;
+      b.className = kesz ? 'ls-kesz' : aktualis ? 'ls-aktualis' : 'ls-kovetkezo';
+      if (aktualis) { b.setAttribute('aria-current', 'step'); aktualisGomb = b; }
+      b.setAttribute('aria-label', (index + 1) + '. lépés: ' + lp.cim + (kesz ? ' – kész' : aktualis ? ' – aktuális' : ' – következő'));
+      var jel = el('span', 'ls-jel', kesz ? '✓' : String(index + 1));
+      jel.setAttribute('aria-hidden', 'true');
+      b.appendChild(jel);
+      b.appendChild(el('span', 'ls-szoveg', lp.cim));
       b.addEventListener('click', function () { lepesValt(index); });
       li.appendChild(b);
       ol.appendChild(li);
     });
     navDoboz.appendChild(ol);
+    if (aktualisGomb && aktualisGomb.scrollIntoView) {
+      try { aktualisGomb.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) { /* régebbi böngésző */ }
+    }
   }
 
   function lepesValt(index, nePotolj) {
@@ -140,7 +265,7 @@
       kov.addEventListener('click', function () { lepesValt(lepesIndex + 1); });
       sor.appendChild(kov);
     } else {
-      var tanul = UI.link('Vissza a tanulási központhoz', 'tanul.html', 'btn btn-small btn-primary');
+      var tanul = UI.link('Vissza a tanulási központhoz', 'tanul.html', (lAllapot.kesz && kovetkezoLecke()) ? 'btn btn-small btn-ghost' : 'btn btn-small btn-primary');
       sor.appendChild(tanul);
     }
     return sor;
@@ -178,7 +303,7 @@
     var k = lecke.kampo;
     kartya.appendChild(lepesFej(1, 'Kampó', 'találd ki előre'));
     kartya.appendChild(el('p', '', 'Futtatás előtt tippeld meg, mit fog kiírni a program. A tippelés segít megjegyezni: a tévedés is tanulás, nem hiba.'));
-    kartya.appendChild(el('pre', 'kod-blokk', k.kod));
+    kartya.appendChild(kodBlokk(k.kod, { fajl: 'tipp.py', megnyitas: true }));
     var m = mcq(k.kerdes, k.valaszok, k.jo, k.magyarazat);
     kartya.appendChild(m);
     kartya.appendChild(lepesVezerlok('Kép a működésről →'));
@@ -232,7 +357,10 @@
     }
     elozo.addEventListener('click', function () { if (index > 0) { index -= 1; rajzol(); } });
     kov.addEventListener('click', function () { if (index < viz.lepesek.length - 1) { index += 1; rajzol(); } });
-    doboz.appendChild(kodDoboz);
+    var kodResz = el('div', 'kod-doboz');
+    kodResz.appendChild(kodFejlec(viz.kod, { fajl: 'kod.py', megnyitas: true }));
+    kodResz.appendChild(kodDoboz);
+    doboz.appendChild(kodResz);
     doboz.appendChild(also);
     doboz.appendChild(magyarazat);
     doboz.appendChild(vezerlo);
@@ -418,7 +546,7 @@
         }
         feedback.appendChild(el('p', 'siker', szoveg));
       } else {
-        feedback.appendChild(el('p', 'figyelem', 'Még nem jó a sorrend. Kérdés: melyik sor kell feltétlenül elsőnek, ami nélkül a többi nem tud működni? Használd a tippet: ' + k.tipp));
+        feedback.appendChild(tippDoboz('Még nem jó a sorrend. Kérdés: melyik sor kell feltétlenül elsőnek, ami nélkül a többi nem tud működni? Használd a tippet: ' + k.tipp, 'Tipp:'));
       }
     });
     rajzol();
@@ -566,10 +694,9 @@
     mukoS.hiba = null;
 
     /* Tipp-létra */
-    var tippDoboz = el('div', 'kartya kartya-szurke');
-    tippDoboz.style.marginTop = '16px';
-    tippDoboz.appendChild(el('h3', '', '💡 Tipp-létra'));
-    tippDoboz.appendChild(el('p', 'apro', 'Először irány (ingyenes), aztán részlet (8 XP), végül megoldás-részlet (20 XP). A tippek ára a feladat XP-jéből vonódik le – a tudásod nem csökken.'));
+    var tippPanel = el('div', 'tipp-doboz tipp-letra');
+    tippPanel.appendChild(el('h3', '', '💡 Tipp-létra'));
+    tippPanel.appendChild(el('p', 'apro', 'Először irány (ingyenes), aztán részlet (8 XP), végül megoldás-részlet (20 XP). A tippek ára a feladat XP-jéből vonódik le – a tudásod nem csökken.'));
     var tippLista = el('ul', 'lista-tiszta');
     var tippGomb = UI.btn('Tipp kérése', 'btn btn-small btn-ghost');
     var megoldasGomb = UI.btn('Megoldás megtekintése', 'btn btn-small btn-ghost');
@@ -577,10 +704,10 @@
     var tippSor = el('div', 'gomb-sor');
     tippSor.appendChild(tippGomb);
     tippSor.appendChild(megoldasGomb);
-    tippDoboz.appendChild(tippLista);
-    tippDoboz.appendChild(tippSor);
-    tippDoboz.appendChild(megoldasDoboz);
-    kartya.appendChild(tippDoboz);
+    tippPanel.appendChild(tippLista);
+    tippPanel.appendChild(tippSor);
+    tippPanel.appendChild(megoldasDoboz);
+    kartya.appendChild(tippPanel);
 
     function tippRajzol() {
       tippLista.textContent = '';
@@ -614,7 +741,7 @@
       ment();
       megoldasDoboz.textContent = '';
       megoldasDoboz.appendChild(el('p', 'figyelem', 'Ez a minta-megoldás. Ha megnézted, a feladatért már nem jár XP – de a késznek számít, és a következőt újra magadtól oldhatod meg.'));
-      megoldasDoboz.appendChild(el('pre', 'kod-blokk', k.megoldas));
+      megoldasDoboz.appendChild(kodBlokk(k.megoldas, { fajl: 'megoldas.py', megnyitas: true }));
       tippRajzol();
     });
 
@@ -699,7 +826,11 @@
           if (r.ujJelvenyek && r.ujJelvenyek.length) {
             sikerDoboz.appendChild(el('p', 'apro', 'Új jelvény: ' + r.ujJelvenyek.map(function (j) { return (T.jelvenyek[j] && T.jelvenyek[j].nev) || j; }).join(', ')));
           }
+          if (LECKE_CEL[lecke.id]) {
+            sikerDoboz.appendChild(el('p', 'siker-tudom', 'Most már tudod: ' + LECKE_CEL[lecke.id].tudom));
+          }
           eredmenyDoboz.appendChild(sikerDoboz);
+          pulz(sikerDoboz);
           fejRajzol();
           navRajzol();
         } else if (ertek.elsoBukas && ertek.elsoBukas.lathato) {
@@ -937,15 +1068,31 @@
     } else {
       kartya.appendChild(el('p', 'figyelem', 'A lecke akkor számít késznek, ha a kihívás ellenőrzése minden látható és rejtett tesztet teljesít. Térj vissza a 6. lépéshez!'));
     }
-    var sor = el('div', 'gomb-sor');
-    sor.appendChild(UI.link('Gyakorlás és hibabank', 'ismetles.html', 'btn btn-small btn-primary'));
     var kov = kovetkezoLecke();
+    var kovLecke = null;
     if (kov) {
-      var kovLecke = null;
       for (var i = 0; i < LECKÉK.length; i++) { if (LECKÉK[i].id === kov) { kovLecke = LECKÉK[i]; } }
-      if (kovLecke) { sor.appendChild(UI.link('Következő lecke: ' + kovLecke.cim + ' →', 'leckek.html?l=' + encodeURIComponent(kov), 'btn btn-small btn-ghost')); }
     }
+    var sor = el('div', 'gomb-sor');
+    sor.appendChild(UI.link('Gyakorlás és hibabank', 'ismetles.html', (lAllapot.kesz && kovLecke) ? 'btn btn-small btn-ghost' : 'btn btn-small btn-primary'));
+    if (kovLecke && !lAllapot.kesz) { sor.appendChild(UI.link('Következő lecke: ' + kovLecke.cim + ' →', 'leckek.html?l=' + encodeURIComponent(kov), 'btn btn-small btn-ghost')); }
     kartya.appendChild(sor);
+    if (lAllapot.kesz) {
+      var cel = LECKE_CEL[lecke.id];
+      var mmt = el('div', 'most-mar-tudod');
+      var mmtSzoveg = el('div', 'mmt-szoveg');
+      var mmtCim = el('p', 'mmt-cim');
+      var mmtIkon = el('span', 'mmt-ikon', '✓');
+      mmtIkon.setAttribute('aria-hidden', 'true');
+      mmtCim.appendChild(mmtIkon);
+      mmtCim.appendChild(el('strong', '', 'Most már tudod: ' + (cel ? cel.tudom : lecke.cim + ' anyagát.')));
+      mmtSzoveg.appendChild(mmtCim);
+      mmtSzoveg.appendChild(el('p', 'apro', 'A lecke teljesítéséért +15 XP járt. A kártyák az ismétlésben várnak.'));
+      mmt.appendChild(mmtSzoveg);
+      if (kovLecke) { mmt.appendChild(UI.link('Következő lecke →', 'leckek.html?l=' + encodeURIComponent(kov), 'btn btn-primary')); }
+      kartya.appendChild(mmt);
+      pulz(mmt);
+    }
     kartya.appendChild(lepesVezerlok());
   }
 
