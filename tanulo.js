@@ -57,7 +57,14 @@
   function ment(state, tarolo) {
     tarolo = tarolo || taroloAlap();
     if (!tarolo) { return false; }
-    try { tarolo.setItem(KULCS, JSON.stringify(state)); return true; } catch (e) { return false; }
+    try {
+      tarolo.setItem(KULCS, JSON.stringify(state));
+      /* A fejléc XP-jelzője (nav.js) azonnal frissüljön. */
+      if (typeof window !== 'undefined' && window.dispatchEvent && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('piton:tanulo-mentve'));
+      }
+      return true;
+    } catch (e) { return false; }
   }
 
   /* ---------- Dátumok (YYYY-MM-DD, helyi idő) ---------- */

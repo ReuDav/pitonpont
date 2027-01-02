@@ -2,31 +2,7 @@
 (function () {
   'use strict';
 
-  /* ---------- Mobil menü ---------- */
-  var toggle = document.querySelector('.nav-toggle');
-  var nav = document.getElementById('site-nav');
-
-  if (toggle && nav) {
-    var toggleLabel = toggle.querySelector('.sr-only');
-
-    function setNavState(open) {
-      nav.classList.toggle('is-open', open);
-      toggle.setAttribute('aria-expanded', String(open));
-      if (toggleLabel) {
-        toggleLabel.textContent = open ? 'Menü bezárása' : 'Menü megnyitása';
-      }
-    }
-
-    toggle.addEventListener('click', function () {
-      setNavState(!nav.classList.contains('is-open'));
-    });
-
-    nav.addEventListener('click', function (event) {
-      if (event.target.closest('a')) {
-        setNavState(false);
-      }
-    });
-  }
+  /* ---------- Mobil menü: a közös nav.js kezeli (minden oldalon) ---------- */
 
   /* ---------- Fejezetváltó ---------- */
   var tabs = Array.prototype.slice.call(document.querySelectorAll('.module-tab'));
