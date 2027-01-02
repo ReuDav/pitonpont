@@ -98,16 +98,16 @@
         <h1 id="hero-title" data-felfedes="bal">Python programozás <span class="hl">kezdőknek</span></h1>
         <p class="lede" data-felfedes="bal" style="--felfedes-kesleltetes: 60ms">Kilenc rövid fejezet a Python alapjaitól a fájlkezelésig, kipróbálható példákkal, kvízzel és játékos feladatokkal.</p>
         <div class="hero-actions" data-felfedes="bal" style="--felfedes-kesleltetes: 120ms">
-          <a class="btn btn-primary" href="#tananyag">Irány a tanulóösvény
+          <a class="btn btn-primary" href="leckek.html?l=elso-program" data-hero-cta>Kezdd el az első leckét
             <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
           </a>
-          <a class="text-link" href="kihivas.html">Python kihívás <span aria-hidden="true">→</span></a>
+          <a class="text-link" href="kihivas.html">Nézd meg a 229 kihívást <span aria-hidden="true">→</span></a>
         </div>
         <dl class="hero-stats" data-felfedes="bal" style="--felfedes-kesleltetes: 180ms">
-          <div><dt>9</dt><dd>fejezet</dd></div>
-          <div><dt>95</dt><dd>példaprogram</dd></div>
-          <div><dt>160</dt><dd>kvízkérdés</dd></div>
-          <div><dt>229</dt><dd>kihívásfeladat</dd></div>
+          <div><dt data-szam="9">9</dt><dd>fejezet</dd></div>
+          <div><dt data-szam="95">95</dt><dd>példaprogram</dd></div>
+          <div><dt data-szam="160">160</dt><dd>kvízkérdés</dd></div>
+          <div><dt data-szam="229">229</dt><dd>kihívásfeladat</dd></div>
         </dl>
       </div>
 
@@ -180,49 +180,138 @@
         <p class="section-lede">A fejezetek a Legyél Informatikus 10. évfolyamos Python-tananyagának témaköreit dolgozzák fel saját magyarázattal és példákkal.</p>
       </div>
 
-      <div class="explorer" data-felfedes="fel" style="--felfedes-kesleltetes: 60ms">
-        <div class="module-list" role="tablist" aria-label="Fejezetek" aria-orientation="vertical">
-          <button type="button" class="module-tab is-active" id="tab-1" role="tab" aria-selected="true" aria-controls="panel-1" data-target="panel-1">
-            <span class="module-num">01</span>
-            <span class="module-tab-text"><strong>Változók és kiírás</strong><small>Az első dobozok</small></span>
-          </button>
-          <button type="button" class="module-tab" id="tab-2" role="tab" aria-selected="false" aria-controls="panel-2" data-target="panel-2" tabindex="-1">
-            <span class="module-num">02</span>
-            <span class="module-tab-text"><strong>Döntés és ismétlés</strong><small>Ha… akkor… sokszor</small></span>
-          </button>
-          <button type="button" class="module-tab" id="tab-while" role="tab" aria-selected="false" aria-controls="panel-while" data-target="panel-while" tabindex="-1">
-            <span class="module-num">03</span>
-            <span class="module-tab-text"><strong>A while ciklus</strong><small>Amíg a feltétel igaz</small></span>
-          </button>
-          <button type="button" class="module-tab" id="tab-3" role="tab" aria-selected="false" aria-controls="panel-3" data-target="panel-3" tabindex="-1">
-            <span class="module-num">04</span>
-            <span class="module-tab-text"><strong>Listák és szótárak</strong><small>Sok adat egy helyen</small></span>
-          </button>
-          <button type="button" class="module-tab" id="tab-tetelek" role="tab" aria-selected="false" aria-controls="panel-tetelek" data-target="panel-tetelek" tabindex="-1">
-            <span class="module-num">05</span>
-            <span class="module-tab-text"><strong>Programozási tételek</strong><small>Összeg, keresés, csúcs</small></span>
-          </button>
-          <button type="button" class="module-tab" id="tab-4" role="tab" aria-selected="false" aria-controls="panel-4" data-target="panel-4" tabindex="-1">
-            <span class="module-num">06</span>
-            <span class="module-tab-text"><strong>Függvények</strong><small>Ne ismételd magad</small></span>
-          </button>
-          <button type="button" class="module-tab" id="tab-5" role="tab" aria-selected="false" aria-controls="panel-5" data-target="panel-5" tabindex="-1">
-            <span class="module-num">07</span>
-            <span class="module-tab-text"><strong>Fájlok és hibák</strong><small>Adat be, hiba ki</small></span>
-          </button>
-          <button type="button" class="module-tab" id="tab-6" role="tab" aria-selected="false" aria-controls="panel-6" data-target="panel-6" tabindex="-1">
-            <span class="module-num">08</span>
-            <span class="module-tab-text"><strong>Osztályok</strong><small>Saját típus</small></span>
-          </button>
-          <button type="button" class="module-tab" id="tab-beolvasas" role="tab" aria-selected="false" aria-controls="panel-beolvasas" data-target="panel-beolvasas" tabindex="-1">
-            <span class="module-num">09</span>
-            <span class="module-tab-text"><strong>Objektumorientált beolvasás</strong><small>Rekordok fájlból</small></span>
-          </button>
-        </div>
+      <div class="fejezet-grid">
+        <a class="fejezet-kartya" href="leckek.html?l=elso-program" data-felfedes="fel" style="--felfedes-kesleltetes: 0ms" data-fejezet="1" data-leckek="elso-program valtozok">
+          <span class="fk-fej">
+            <span class="fk-num">01</span>
+            <span class="fk-szint">kezdő</span>
+          </span>
+          <h3>Változók és kiírás</h3>
+          <p class="fk-alcim">Az első dobozok</p>
+          <p class="fk-meta">2 lecke · 55 perc</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Kezdd el <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="sr-only" data-fk-haladas></span>
+        </a>
+        <a class="fejezet-kartya" href="leckek.html?l=feltetel" data-felfedes="fel" style="--felfedes-kesleltetes: 40ms" data-fejezet="2" data-leckek="feltetel">
+          <span class="fk-fej">
+            <span class="fk-num">02</span>
+            <span class="fk-szint">kezdő</span>
+          </span>
+          <h3>Döntés és ismétlés</h3>
+          <p class="fk-alcim">Ha… akkor… sokszor</p>
+          <p class="fk-meta">1 lecke · 30 perc</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Kezdd el <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="sr-only" data-fk-haladas></span>
+        </a>
+        <a class="fejezet-kartya" href="leckek.html?l=ciklus-osszegzes" data-felfedes="fel" style="--felfedes-kesleltetes: 80ms" data-fejezet="3" data-leckek="ciklus-osszegzes">
+          <span class="fk-fej">
+            <span class="fk-num">03</span>
+            <span class="fk-szint">kezdő</span>
+          </span>
+          <h3>A while ciklus</h3>
+          <p class="fk-alcim">Amíg a feltétel igaz</p>
+          <p class="fk-meta">1 lecke · 35 perc</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Kezdd el <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="sr-only" data-fk-haladas></span>
+        </a>
+        <a class="fejezet-kartya" href="leckek.html?l=lista" data-felfedes="fel" style="--felfedes-kesleltetes: 0ms" data-fejezet="4" data-leckek="lista szotar">
+          <span class="fk-fej">
+            <span class="fk-num">04</span>
+            <span class="fk-szint">haladó</span>
+          </span>
+          <h3>Listák és szótárak</h3>
+          <p class="fk-alcim">Sok adat egy helyen</p>
+          <p class="fk-meta">2 lecke · 70 perc</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Kezdd el <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="sr-only" data-fk-haladas></span>
+        </a>
+        <a class="fejezet-kartya nincs-lecke" href="#fejezet-5" data-felfedes="fel" style="--felfedes-kesleltetes: 40ms" data-fejezet="5">
+          <span class="fk-fej">
+            <span class="fk-num">05</span>
+          </span>
+          <h3>Programozási tételek</h3>
+          <p class="fk-alcim">Összeg, keresés, csúcs</p>
+          <p class="fk-meta">Fejezetleírás · kódpélda</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Fejezet <span aria-hidden="true">→</span></span>
+          </span>
+          
+        </a>
+        <a class="fejezet-kartya" href="leckek.html?l=fuggveny" data-felfedes="fel" style="--felfedes-kesleltetes: 80ms" data-fejezet="6" data-leckek="fuggveny">
+          <span class="fk-fej">
+            <span class="fk-num">06</span>
+            <span class="fk-szint">haladó</span>
+          </span>
+          <h3>Függvények</h3>
+          <p class="fk-alcim">Ne ismételd magad</p>
+          <p class="fk-meta">1 lecke · 35 perc</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Kezdd el <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="sr-only" data-fk-haladas></span>
+        </a>
+        <a class="fejezet-kartya nincs-lecke" href="#fejezet-7" data-felfedes="fel" style="--felfedes-kesleltetes: 0ms" data-fejezet="7">
+          <span class="fk-fej">
+            <span class="fk-num">07</span>
+          </span>
+          <h3>Fájlok és hibák</h3>
+          <p class="fk-alcim">Adat be, hiba ki</p>
+          <p class="fk-meta">Fejezetleírás · kódpélda</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Fejezet <span aria-hidden="true">→</span></span>
+          </span>
+          
+        </a>
+        <a class="fejezet-kartya nincs-lecke" href="#fejezet-8" data-felfedes="fel" style="--felfedes-kesleltetes: 40ms" data-fejezet="8">
+          <span class="fk-fej">
+            <span class="fk-num">08</span>
+          </span>
+          <h3>Osztályok</h3>
+          <p class="fk-alcim">Saját típus</p>
+          <p class="fk-meta">Fejezetleírás · kódpélda</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Fejezet <span aria-hidden="true">→</span></span>
+          </span>
+          
+        </a>
+        <a class="fejezet-kartya" href="leckek.html?l=fajlbeolvasas" data-felfedes="fel" style="--felfedes-kesleltetes: 80ms" data-fejezet="9" data-leckek="fajlbeolvasas">
+          <span class="fk-fej">
+            <span class="fk-num">09</span>
+            <span class="fk-szint">haladó</span>
+          </span>
+          <h3>Objektumok beolvasása fájlból</h3>
+          <p class="fk-alcim">Rekordok fájlból</p>
+          <p class="fk-meta">1 lecke · 40 perc</p>
+          <span class="fk-foot">
+            <span class="fk-sav" aria-hidden="true"><i data-fk-sav></i></span>
+            <span class="fk-akcio" data-fk-akcio>Kezdd el <span aria-hidden="true">→</span></span>
+          </span>
+          <span class="sr-only" data-fk-haladas></span>
+        </a>
+      </div>
 
-        <div class="module-panels">
+      <div class="fejezet-reszletek">
+        <h3 class="fejezet-reszletek-cim">A fejezetek részletesen</h3>
           <!-- 1 -->
-          <article class="module-panel is-active" id="panel-1" role="tabpanel" aria-labelledby="tab-1" tabindex="0">
+          <details class="fejezet-reszlet" id="fejezet-1">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">01</span><span class="fo-cim">Változók és kiírás</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">1. fejezet</p>
               <h3>Változók és az első kiírás</h3>
@@ -248,10 +337,13 @@
 Egy pohár ára: 350 Ft</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> a változó nevét mindig úgy válaszd, hogy egy pillantásra elmondja, mit tartalmaz. A <code>pohar</code> jó név, az <code>x</code> nem sokat árul el.</div>
-          </article>
+            </div>
+          </details>
 
           <!-- 2 -->
-          <article class="module-panel" id="panel-2" role="tabpanel" aria-labelledby="tab-2" tabindex="0" hidden>
+          <details class="fejezet-reszlet" id="fejezet-2">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">02</span><span class="fo-cim">Döntés és ismétlés</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">2. fejezet</p>
               <h3>Döntés és ismétlés</h3>
@@ -284,10 +376,13 @@ Egy pohár ára: 350 Ft</code></pre>
 3. nap: 10 perc nyújtás</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> két egyenlőségjel az összehasonlítás (<code>==</code>), egy az értékadás (<code>=</code>). Ez a kezdők egyik leggyakoribb hibája.</div>
-          </article>
+            </div>
+          </details>
 
           <!-- while -->
-          <article class="module-panel" id="panel-while" role="tabpanel" aria-labelledby="tab-while" tabindex="0" hidden>
+          <details class="fejezet-reszlet" id="fejezet-3">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">03</span><span class="fo-cim">A while ciklus</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">3. fejezet</p>
               <h3>A while ciklus és az adatellenőrzés</h3>
@@ -315,10 +410,13 @@ Egy pohár ára: 350 Ft</code></pre>
 2 próbálkozás után sikerült.</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> ha előre tudod, hányszor fusson a ciklus, a <code>for</code> a természetesebb választás. Ha a feltételtől függ, hogy mikor áll le, használj <code>while</code>-t.</div>
-          </article>
+            </div>
+          </details>
 
           <!-- 3 -->
-          <article class="module-panel" id="panel-3" role="tabpanel" aria-labelledby="tab-3" tabindex="0" hidden>
+          <details class="fejezet-reszlet" id="fejezet-4">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">04</span><span class="fo-cim">Listák és szótárak</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">4. fejezet</p>
               <h3>Listák és szótárak</h3>
@@ -348,10 +446,13 @@ Egy pohár ára: 350 Ft</code></pre>
 Fizetendő: 1230 Ft</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> ha nem tudod biztosan, benne van-e egy kulcs a szótárban, a <code>arak.get(tetel, 0)</code> hibátlanul 0-t ad vissza helyette.</div>
-          </article>
+            </div>
+          </details>
 
           <!-- tetelek -->
-          <article class="module-panel" id="panel-tetelek" role="tabpanel" aria-labelledby="tab-tetelek" tabindex="0" hidden>
+          <details class="fejezet-reszlet" id="fejezet-5">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">05</span><span class="fo-cim">Programozási tételek</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">5. fejezet</p>
               <h3>Programozási tételek</h3>
@@ -384,10 +485,13 @@ Fizetendő: 1230 Ft</code></pre>
               <pre><code>Átlag: 16.5, csúcs: 25</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> a csúcs keresésénél az első listaelem a jó kezdőérték. A <code>0</code> rossz lehet, ha a listában csak negatív számok vannak.</div>
-          </article>
+            </div>
+          </details>
 
           <!-- 4 -->
-          <article class="module-panel" id="panel-4" role="tabpanel" aria-labelledby="tab-4" tabindex="0" hidden>
+          <details class="fejezet-reszlet" id="fejezet-6">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">06</span><span class="fo-cim">Függvények</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">6. fejezet</p>
               <h3>Függvények</h3>
@@ -413,10 +517,13 @@ Fizetendő: 1230 Ft</code></pre>
 4050</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> a függvény számoljon és adjon vissza értéket; a kiírás maradjon a hívó fél dolga. Így ugyanazt a számítást más helyen is felhasználhatod.</div>
-          </article>
+            </div>
+          </details>
 
           <!-- 5 -->
-          <article class="module-panel" id="panel-5" role="tabpanel" aria-labelledby="tab-5" tabindex="0" hidden>
+          <details class="fejezet-reszlet" id="fejezet-7">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">07</span><span class="fo-cim">Fájlok és hibák</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">7. fejezet</p>
               <h3>Fájlok és hibák</h3>
@@ -442,10 +549,13 @@ Fizetendő: 1230 Ft</code></pre>
               <pre><code>A naplo.txt még nem létezik.</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> ha a <code>naplo.txt</code> létezik és 3 sort tartalmaz, a program ezt írja ki: <code>3 bejegyzés érkezett.</code> A <code>with</code> blokk akkor is lezárja a fájlt, ha hiba történik közben.</div>
-          </article>
+            </div>
+          </details>
 
           <!-- 6 -->
-          <article class="module-panel" id="panel-6" role="tabpanel" aria-labelledby="tab-6" tabindex="0" hidden>
+          <details class="fejezet-reszlet" id="fejezet-8">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">08</span><span class="fo-cim">Osztályok</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">8. fejezet</p>
               <h3>Osztályok</h3>
@@ -475,10 +585,13 @@ Fizetendő: 1230 Ft</code></pre>
               <pre><code>Gulyásleves 8 adagra</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> az <code>__init__</code> nem hozza létre az objektumot, csak beállítja a kezdőértékeket. A példány a <code>Recept("Gulyásleves", 4)</code> hívással jön létre.</div>
-          </article>
+            </div>
+          </details>
 
           <!-- beolvasas -->
-          <article class="module-panel" id="panel-beolvasas" role="tabpanel" aria-labelledby="tab-beolvasas" tabindex="0" hidden>
+          <details class="fejezet-reszlet" id="fejezet-9">
+            <summary class="fejezet-osszefoglalo"><span class="fk-num">09</span><span class="fo-cim">Objektumok beolvasása fájlból</span></summary>
+            <div class="module-panel">
             <header class="panel-head">
               <p class="panel-kicker">9. fejezet</p>
               <h3>Objektumok beolvasása fájlból</h3>
@@ -512,8 +625,8 @@ Fizetendő: 1230 Ft</code></pre>
 Mézga család: 90 perc</code></pre>
             </div>
             <div class="tip"><strong>Tipp:</strong> a példában a <code>filmek.txt</code> sorai így néznek ki: <code>A tizedes meg a többiek;105</code> és <code>Mézga család;90</code>. Ha egy sorból hiányzik a pontosvessző, <code>ValueError</code> keletkezhet – erre a <code>try</code>/<code>except</code> a válasz.</div>
-          </article>
-        </div>
+            </div>
+          </details>
       </div>
 
       <div class="files">
@@ -582,7 +695,19 @@ Mézga család: 90 perc</code></pre>
     <div class="wrap">
       <div class="section-head" data-felfedes="fel">
         <h2 id="start-title">Három lépés, és fut az első programod</h2>
-        <p class="section-lede">A telepítés öt percet vesz igénybe.</p>
+        <p class="section-lede">A böngészőben azonnal kezdhetsz. Ha a saját gépeden is fejlesztesz, a telepítés öt perc.</p>
+      </div>
+
+      <div class="kifogas" data-felfedes="fel">
+        <div class="kifogas-fo">
+          <h3>Nem kell telepíteni, és fiók sem kell</h3>
+          <p>A kód a böngésződben fut, a haladásod a böngésződben marad.</p>
+        </div>
+        <ul class="kifogas-lista">
+          <li><span class="kifogas-jel" aria-hidden="true">✓</span> A Pythont nem kell letöltened: itt a böngésződben fut.</li>
+          <li><span class="kifogas-jel" aria-hidden="true">✓</span> Az első leckét fiók nélkül kezdheted el, a haladásod a saját böngésződben marad.</li>
+          <li><span class="kifogas-jel" aria-hidden="true">✓</span> Csak akkor kell telepítened, ha később a saját gépeden is fejlesztesz: ehhez szól a három lépés.</li>
+        </ul>
       </div>
 
       <ol class="steps">

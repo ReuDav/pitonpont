@@ -4,53 +4,141 @@
 
   /* ---------- Mobil menü: a közös nav.js kezeli (minden oldalon) ---------- */
 
-  /* ---------- Fejezetváltó ---------- */
-  var tabs = Array.prototype.slice.call(document.querySelectorAll('.module-tab'));
-  var panels = Array.prototype.slice.call(document.querySelectorAll('.module-panel'));
+  /* ---------- Kezdőlap: folytatás, fejezet-kártyák, számgördülés (R3) ---------- */
+  var TANULO_KULCS = 'pitonpont-tanulo-v1';
 
-  function activate(tab) {
-    tabs.forEach(function (item) {
-      var on = item === tab;
-      item.classList.toggle('is-active', on);
-      item.setAttribute('aria-selected', String(on));
-      item.tabIndex = on ? 0 : -1;
-    });
-
-    panels.forEach(function (panel) {
-      var on = panel.id === tab.getAttribute('data-target');
-      panel.classList.toggle('is-active', on);
-      panel.hidden = !on;
-    });
+  function tanuloBetolt() {
+    try {
+      var nyers = localStorage.getItem(TANULO_KULCS);
+      return nyers ? JSON.parse(nyers) : null;
+    } catch (e) { return null; }
   }
 
-  tabs.forEach(function (tab, index) {
-    tab.tabIndex = tab.classList.contains('is-active') ? 0 : -1;
+  /* A leckék sorrendje (hosszú ékezetes azonosító nem lehet, ezért külön lista).
+     A kezdőlap nem tölti be a lecketartalmat, ezért itt a PITON_LECKÉK sorrendje áll. */
+  var LECKE_SORREND = ['elso-program', 'valtozok', 'feltetel', 'ciklus-osszegzes', 'lista', 'fuggveny', 'szotar', 'fajlbeolvasas'];
 
-    tab.addEventListener('click', function () {
-      activate(tab);
-    });
+  function leckeIdk() {
+    var lista = window.PITON_LECKÉK || [];
+    if (lista.length) { return lista.map(function (l) { return l.id; }); }
+    return LECKE_SORREND;
+  }
 
-    tab.addEventListener('keydown', function (event) {
-      var next = null;
-      var key = event.key;
+  function leckeKesz(adat, id) {
+    return !!(adat && adat.leckek && adat.leckek[id] && adat.leckek[id].kesz);
+  }
 
-      if (key === 'ArrowDown' || key === 'ArrowRight') {
-        next = tabs[(index + 1) % tabs.length];
-      } else if (key === 'ArrowUp' || key === 'ArrowLeft') {
-        next = tabs[(index - 1 + tabs.length) % tabs.length];
-      } else if (key === 'Home') {
-        next = tabs[0];
-      } else if (key === 'End') {
-        next = tabs[tabs.length - 1];
+  function heroCtaFrissit(adat) {
+    var gomb = document.querySelector('[data-hero-cta]');
+    if (!gomb) { return; }
+    var idk = leckeIdk();
+    if (!idk.length) { return; }
+    var keszDb = idk.filter(function (id) { return leckeKesz(adat, id); }).length;
+    if (!keszDb) {
+      gomb.setAttribute('href', 'leckek.html?l=' + encodeURIComponent(idk[0]));
+      gomb.firstChild.textContent = 'Kezdd el az első leckét ';
+      return;
+    }
+    var kov = idk.filter(function (id) { return !leckeKesz(adat, id); })[0];
+    if (kov) {
+      gomb.setAttribute('href', 'leckek.html?l=' + encodeURIComponent(kov));
+      gomb.firstChild.textContent = 'Folytasd, ahol abbahagyottad ';
+    } else {
+      gomb.setAttribute('href', 'leckek.html');
+      gomb.firstChild.textContent = 'Ismételd át a leckéket ';
+    }
+  }
+
+  function fejezetKartyakFrissit(adat) {
+    var kartyak = Array.prototype.slice.call(document.querySelectorAll('.fejezet-kartya'));
+    if (!kartyak.length) { return; }
+    var legelsoNyitott = null;
+    kartyak.forEach(function (kartya) {
+      var leckek = (kartya.getAttribute('data-leckek') || '').split(' ').filter(Boolean);
+      if (!leckek.length) { return; }
+      var kesz = leckek.filter(function (id) { return leckeKesz(adat, id); }).length;
+      var sav = kartya.querySelector('[data-fk-sav]');
+      if (sav) { sav.style.width = Math.round((kesz / leckek.length) * 100) + '%'; }
+      var kov = leckek.filter(function (id) { return !leckeKesz(adat, id); })[0] || leckek[0];
+      kartya.setAttribute('href', 'leckek.html?l=' + encodeURIComponent(kov));
+      var akcio = kartya.querySelector('[data-fk-akcio]');
+      if (akcio) {
+        var szoveg = kesz === 0 ? 'Kezdd el' : (kesz === leckek.length ? 'Ismétlés' : 'Folytasd');
+        akcio.innerHTML = szoveg + ' <span aria-hidden="true">→</span>';
       }
-
-      if (next) {
-        event.preventDefault();
-        next.focus();
-        activate(next);
-      }
+      var sr = kartya.querySelector('[data-fk-haladas]');
+      if (sr) { sr.textContent = kesz + ' / ' + leckek.length + ' lecke kész'; }
+      if (kesz > 0 && kesz < leckek.length && !legelsoNyitott) { legelsoNyitott = kartya; }
     });
-  });
+    if (!legelsoNyitott) {
+      legelsoNyitott = kartyak.filter(function (k) { return k.getAttribute('data-leckek'); })[0] || null;
+    }
+    kartyak.forEach(function (k) { k.classList.toggle('is-kovetkezo', k === legelsoNyitott); });
+  }
+
+  function kezdolapFrissit() {
+    var adat = tanuloBetolt();
+    heroCtaFrissit(adat);
+    fejezetKartyakFrissit(adat);
+  }
+
+  if (document.querySelector('[data-hero-cta]') || document.querySelector('.fejezet-kartya')) {
+    kezdolapFrissit();
+    window.addEventListener('piton:tanulo-mentve', kezdolapFrissit);
+    window.addEventListener('storage', function (event) { if (event.key === TANULO_KULCS) { kezdolapFrissit(); } });
+    window.addEventListener('focus', kezdolapFrissit);
+  }
+
+  /* Számgördülés a hero számaira (csak mozgás engedett módban, JS nélkül a végérték marad). */
+  (function () {
+    var szamok = Array.prototype.slice.call(document.querySelectorAll('.hero-stats [data-szam]'));
+    if (!szamok.length) { return; }
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { return; }
+    if (!('IntersectionObserver' in window) || !window.requestAnimationFrame) { return; }
+
+    function gorul(dt) {
+      var veg = Number(dt.getAttribute('data-szam')) || 0;
+      var start = null;
+      var idotartam = 900;
+      function lepes(ido) {
+        if (start === null) { start = ido; }
+        var t = Math.min(1, (ido - start) / idotartam);
+        var lassitott = 1 - Math.pow(1 - t, 3);
+        dt.textContent = String(Math.round(veg * lassitott));
+        if (t < 1) { window.requestAnimationFrame(lepes); } else { dt.textContent = String(veg); }
+      }
+      window.requestAnimationFrame(lepes);
+    }
+
+    var megfigyelo = new IntersectionObserver(function (bejegyzesek) {
+      bejegyzesek.forEach(function (b) {
+        if (!b.isIntersecting) { return; }
+        megfigyelo.unobserve(b.target);
+        gorul(b.target);
+      });
+    }, { threshold: 0.4 });
+    szamok.forEach(function (dt) { megfigyelo.observe(dt); });
+  })();
+
+  /* Fejezettartalom: a #fejezet-N hivatkozás kinyitja az adott blokkot. */
+  (function () {
+    var reszletek = Array.prototype.slice.call(document.querySelectorAll('details.fejezet-reszlet'));
+    if (!reszletek.length) { return; }
+    function hashNyit() {
+      var m = /^#(fejezet-\d+)$/.exec(location.hash || '');
+      if (!m) { return; }
+      var cel = document.getElementById(m[1]);
+      if (cel && cel.tagName === 'DETAILS') { cel.open = true; }
+    }
+    hashNyit();
+    window.addEventListener('hashchange', hashNyit);
+    document.querySelectorAll('.fejezet-kartya.nincs-lecke').forEach(function (kartya) {
+      kartya.addEventListener('click', function () {
+        var cel = document.querySelector(kartya.getAttribute('href'));
+        if (cel && cel.tagName === 'DETAILS') { cel.open = true; }
+      });
+    });
+  })();
 
   /* ---------- Közös segédek ---------- */
   function el(tag, cls, text) {
