@@ -158,7 +158,7 @@
     var j = T.jelvenyek[id];
     var megvan = state.jelvenyek.indexOf(id) !== -1;
     var jk = el('div', 'allapot-pont');
-    if (!megvan) { jk.style.opacity = '.62'; }
+    if (!megvan) { jk.classList.add('is-zarva'); }
     jk.appendChild(el('span', '', megvan ? j.ikon : '🔒'));
     var jt = el('div');
     jt.appendChild(el('strong', '', j.nev));

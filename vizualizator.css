@@ -36,7 +36,7 @@
   flex-direction: column;
   gap: 4px;
   min-width: 0;
-  font-size: .78rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--muted);
 }
@@ -61,7 +61,7 @@
   border: 1px solid var(--border);
   border-radius: 999px;
   background: var(--surface-alt);
-  font-size: .78rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--blue-dark);
 }
@@ -85,13 +85,13 @@
   padding: 11px 18px;
   background: var(--surface-alt);
   border-bottom: 1px solid var(--border);
-  font-size: .8rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--blue-dark);
 }
-.vz-panel-hint { font-size: .74rem; font-weight: 600; color: var(--muted); }
+.vz-panel-hint { font-size: 0.875rem; font-weight: 600; color: var(--muted); }
 .vz-panel-body { display: grid; gap: 14px; padding: 16px 18px 18px; }
-.vz-lepesszam { font-size: .8rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.vz-lepesszam { font-size: 0.875rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
 
 /* ---------- Lista szerkesztő ---------- */
 .vz-lista { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -124,7 +124,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 40px;
+  width: 44px;
   min-height: 44px;
   border: 0;
   border-left: 1px solid var(--border);
@@ -191,7 +191,7 @@
 .vz-bar-ertek {
   flex: none;
   font-family: var(--mono);
-  font-size: .8rem;
+  font-size: 0.875rem;
   font-weight: 700;
   color: var(--ink);
   line-height: 1.2;
@@ -240,7 +240,7 @@
 .vz-suly {
   fill: var(--muted);
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 .vz-csucs circle {
@@ -263,7 +263,7 @@
 .vz-tavolsag {
   fill: var(--blue-dark);
   font-family: var(--mono);
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 700;
 }
 
@@ -317,8 +317,8 @@
 .vz-vezerlok .btn:disabled { opacity: .5; cursor: default; }
 .vz-vezerlok .btn.is-jatszik { background: var(--blue-dark); }
 .vz-sebesseg { margin-left: auto; }
-.vz-sebesseg select { min-height: 44px; padding: 8px 10px; font-size: .86rem; }
-.vz-statusz { min-height: 1.2em; margin: 0; font-size: .84rem; color: var(--muted); }
+.vz-sebesseg select { min-height: 44px; padding: 8px 10px; font-size: 0.875rem; }
+.vz-statusz { min-height: 1.2em; margin: 0; font-size: 0.875rem; color: var(--muted); }
 
 /* ---------- Magyarázat, kód, napló ---------- */
 .vz-magyarazat {
@@ -335,7 +335,7 @@
   background: var(--deep);
   color: #EAF2F8;
   font-family: var(--mono);
-  font-size: .8rem;
+  font-size: 0.875rem;
   line-height: 1.6;
   white-space: pre;
   tab-size: 4;
@@ -360,7 +360,7 @@
   background: transparent;
   color: var(--muted);
   font: inherit;
-  font-size: .84rem;
+  font-size: 0.875rem;
   line-height: 1.45;
   text-align: left;
   cursor: pointer;

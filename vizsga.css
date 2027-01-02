@@ -24,7 +24,7 @@
   width: 34%;
   min-width: 110px;
   padding: 18px 6px;
-  font-size: 13px;
+  font-size: 0.875rem;
   line-height: 1.2;
   color: var(--ink);
   white-space: nowrap;
@@ -115,7 +115,7 @@
 }
 
 .vizsga-eszkozok { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; align-items: center; }
-.vizsga-mentes-jel { font-size: .85rem; opacity: .85; }
+.vizsga-mentes-jel { font-size: 0.875rem; opacity: .85; }
 
 .vizsga-figyelmeztetes {
   border: 2px solid #C0392B;
@@ -147,7 +147,7 @@
 @media (max-width: 480px) {
   .vizsga-fej { position: static; padding: 10px 12px; }
   .vizsga-kerdes { padding: 12px; }
-  .vizsga-vizjel span { width: 50%; font-size: 11px; padding: 14px 4px; }
+  .vizsga-vizjel span { width: 50%; font-size: 0.875rem; padding: 14px 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .vizsga-opcio, .vizsga-fej { transition: none; }

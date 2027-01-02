@@ -1562,7 +1562,7 @@ html[data-theme-mode="dark"] .theme-ico-dark { opacity: 1; filter: blur(0); }
 .kereses-ures { padding: 24px 16px; text-align: center; }
 .kereses-lable { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 0; padding: 8px 16px 10px; border-top: 1px solid var(--border); font-size: .875rem; color: var(--muted); }
 .kl-par { display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
-.kereses-lable kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--bg); color: var(--ink); font-family: var(--mono); font-size: .75rem; font-weight: 600; line-height: 1; }
+.kereses-lable kbd { display: inline-flex; align-items: center; justify-content: center; min-width: 22px; height: 22px; padding: 0 5px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px; background: var(--bg); color: var(--ink); font-family: var(--mono); font-size: 0.875rem; font-weight: 600; line-height: 1; }
 html.kereses-nyitva { overflow: hidden; }
 
 /* 404 oldal */
@@ -1971,7 +1971,7 @@ html.kereses-nyitva { overflow: hidden; }
 .peldatar-szuro-csoport legend {
   padding: 0;
   margin-bottom: 6px;
-  font-size: .8125rem;
+  font-size: 0.875rem;
   font-weight: 800;
   letter-spacing: .04em;
   text-transform: uppercase;
@@ -2003,7 +2003,7 @@ html.kereses-nyitva { overflow: hidden; }
   border-radius: 6px;
   background: var(--surface);
   color: transparent;
-  font-size: .8rem;
+  font-size: 0.875rem;
   font-weight: 800;
   line-height: 1;
 }
@@ -2012,7 +2012,7 @@ html.kereses-nyitva { overflow: hidden; }
 .pv-input:focus-visible + .pv-jel { outline: 2px solid var(--blue); outline-offset: 2px; }
 .pv-nev { flex: 1 1 auto; min-width: 0; }
 .pv-input:checked ~ .pv-nev { font-weight: 700; }
-.pv-db { flex: none; font-size: .8125rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.pv-db { flex: none; font-size: 0.875rem; color: var(--muted); font-variant-numeric: tabular-nums; }
 .peldatar-szuro-kesz { display: none; }
 
 .peldatar-fo { min-width: 0; }
@@ -2050,7 +2050,7 @@ html.kereses-nyitva { overflow: hidden; }
   min-height: 24px;
   padding: 2px 10px;
   border-radius: 999px;
-  font-size: .8125rem;
+  font-size: 0.875rem;
   font-weight: 700;
   line-height: 1.2;
   white-space: nowrap;
@@ -2187,3 +2187,7 @@ html.kereses-nyitva { overflow: hidden; }
   .hiba-doboz,
   .tesztek-doboz > .siker { animation: none; }
 }
+
+/* ---------- R9: akadálymentesség – 44 px célpontok ---------- */
+details > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; }
+.ch-custom input[type="number"] { min-height: 44px; }
