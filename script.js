@@ -162,13 +162,12 @@
     return event.target.closest('.filter-chip');
   }
 
-  /* ---------- Kvíz ---------- */
-  var QUIZ_PAGE = 12;
+  /* ---------- Kvíz (R6: egy kérdés, választás, ellenőrzés, magyarázat, kör-összegzés) ---------- */
+  var KVIZ_KOR = 10;
   var LETTERS = ['A', 'B', 'C', 'D', 'E'];
   var quizData = window.KVIZ_DATA;
   var quizFilters = document.getElementById('quiz-filters');
   var quizList = document.getElementById('quiz-list');
-  var quizMore = document.getElementById('quiz-more');
   var quizProgress = document.getElementById('quiz-progress');
   var quiz = null;
 
@@ -178,36 +177,87 @@
       .join(', ');
   }
 
-  function findQuestion(id) {
-    var list = quizData.questions;
-    for (var i = 0; i < list.length; i++) {
-      if (list[i].id === id) { return list[i]; }
-    }
-    return null;
+  function kvizTemaKerdesei(tema) {
+    return quizData.questions.filter(function (q) { return q.topic === tema; });
   }
 
-  function quizByTopic() {
-    return quizData.questions.filter(function (q) {
-      return quiz.topic === 'all' || q.topic === quiz.topic;
+  /* Egy kör = 10 kérdés. Vegyes körnél minden témakörből egy kérdés; témakörnél a 16 kérdésből
+     tízes blokkokban, körről körre csúszva. */
+  function kvizKorKerdesei() {
+    var items = [];
+    var topics = quizData.topics || [];
+    if (quiz.topic === 'all') {
+      for (var k = 0; k < KVIZ_KOR; k++) {
+        var tp = topics[k % topics.length];
+        var tlist = kvizTemaKerdesei(tp);
+        if (tlist.length) { items.push(tlist[quiz.kor % tlist.length]); }
+      }
+      return items;
+    }
+    var list = kvizTemaKerdesei(quiz.topic);
+    for (var i = 0; i < KVIZ_KOR && list.length; i++) {
+      items.push(list[(quiz.kor * KVIZ_KOR + i) % list.length]);
+    }
+    return items;
+  }
+
+  function kvizChipek() {
+    if (!quizFilters) { return; }
+    Array.prototype.forEach.call(quizFilters.children, function (btn) {
+      btn.setAttribute('aria-pressed', btn.getAttribute('data-topic') === quiz.topic ? 'true' : 'false');
     });
   }
 
-  function updateQuizProgress() {
+  function kvizIndit(ujKor) {
+    if (ujKor) { quiz.kor += 1; }
+    kvizChipek();
+    quiz.items = kvizKorKerdesei();
+    quiz.index = 0;
+    quiz.selected = [];
+    quiz.checked = false;
+    quiz.results = [];
+    quiz.startedAt = Date.now();
+    quiz.endedAt = 0;
+    kvizRajzol();
+  }
+
+  function kvizFolyamat(aktualis, osszes, temaNev) {
     if (!quizProgress) { return; }
-    var items = quizByTopic();
-    var answered = items.filter(function (q) { return !!quiz.answered[q.id]; });
-    var correct = answered.filter(function (q) { return quiz.answered[q.id].correct; });
-    quizProgress.textContent = answered.length + ' / ' + items.length + ' kérdés megválaszolva · ' + correct.length + ' helyes';
+    quizProgress.textContent = '';
+    quizProgress.appendChild(el('strong', 'kv-haladas-szoveg', aktualis + ' / ' + osszes + ' kérdés'));
+    var sav = el('span', 'kv-sav');
+    sav.setAttribute('aria-hidden', 'true');
+    var toltelek = el('i');
+    toltelek.style.width = Math.round(Math.max(0, Math.min(1, aktualis / osszes)) * 100) + '%';
+    sav.appendChild(toltelek);
+    quizProgress.appendChild(sav);
+    quizProgress.appendChild(el('span', 'kv-tema-nev', temaNev));
+  }
+
+  function kvizLathato(card) {
+    var r = card.getBoundingClientRect();
+    if (r.top < 80 || r.top > window.innerHeight - 160) {
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      card.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    }
+  }
+
+  function kvizIdo(ms) {
+    var mp = Math.max(0, Math.round(ms / 1000));
+    var perc = Math.floor(mp / 60);
+    var marad = mp % 60;
+    if (!perc) { return marad + ' másodperc'; }
+    return perc + ' perc ' + marad + ' másodperc';
   }
 
   function initQuiz() {
     if (!quizData || !quizData.questions || !quizData.questions.length || !quizFilters || !quizList) { return; }
-    quiz = { topic: 'all', visible: QUIZ_PAGE, answered: {} };
+    quiz = { topic: 'all', kor: 0, items: [], index: 0, selected: [], checked: false, results: [], startedAt: 0, endedAt: 0 };
 
     var topics = quizData.topics || [];
     quizFilters.appendChild(makeChip('Mind', 'all', quizData.questions.length));
     topics.forEach(function (topic) {
-      var count = quizData.questions.filter(function (q) { return q.topic === topic; }).length;
+      var count = kvizTemaKerdesei(topic).length;
       if (count) { quizFilters.appendChild(makeChip(topic, topic, count)); }
     });
 
@@ -215,29 +265,27 @@
       var btn = chipFromEvent(event);
       if (!btn) { return; }
       quiz.topic = btn.getAttribute('data-topic');
-      quiz.visible = QUIZ_PAGE;
-      renderQuiz();
+      quiz.kor = 0;
+      kvizIndit(false);
     });
 
     quizList.addEventListener('click', onQuizClick);
-
-    if (quizMore) {
-      quizMore.addEventListener('click', function () {
-        quiz.visible += QUIZ_PAGE;
-        renderQuiz();
-      });
-    }
-
-    renderQuiz();
+    kvizIndit(false);
   }
 
-  function buildQuizCard(q, number) {
-    var card = el('article', 'quiz-card quiz-item');
-    card.setAttribute('data-qid', q.id);
+  function kvizRajzol() {
+    if (!quiz) { return; }
+    var osszes = quiz.items.length;
+    if (quiz.index >= osszes) { kvizOsszegzes(); return; }
+    var q = quiz.items[quiz.index];
+    kvizFolyamat(quiz.index + 1, osszes, q.topic);
+
+    var card = el('article', 'quiz-card kv-kartya');
 
     var meta = el('div', 'quiz-meta');
-    meta.appendChild(el('span', 'quiz-index', (number + 1) + '. kérdés · ' + q.topic));
     meta.appendChild(el('span', 'quiz-kind', q.type === 'multi' ? 'Több helyes válasz' : 'Egy helyes válasz'));
+    var temaCimke = el('span', 'quiz-kind kv-tema-cimke', q.topic);
+    meta.appendChild(temaCimke);
     card.appendChild(meta);
 
     card.appendChild(el('h3', 'quiz-q', q.q));
@@ -252,10 +300,9 @@
       card.appendChild(el('p', 'quiz-hint', 'Jelöld meg az összes helyes választ, majd nyomd meg az Ellenőrzést.'));
     }
 
-    var group = el('div', 'options options-stack');
+    var group = el('div', 'options options-stack kv-opciok');
     group.setAttribute('role', 'group');
     group.setAttribute('aria-label', 'Válaszlehetőségek');
-    var buttons = [];
     q.options.forEach(function (text, idx) {
       var btn = el('button', 'option');
       btn.type = 'button';
@@ -265,134 +312,189 @@
       letter.setAttribute('aria-hidden', 'true');
       btn.appendChild(letter);
       btn.appendChild(el('span', 'option-text', text));
+      btn.appendChild(el('span', 'option-jel'));
       group.appendChild(btn);
-      buttons.push(btn);
     });
     card.appendChild(group);
-
-    var check = null;
-    if (q.type === 'multi') {
-      var actions = el('div', 'quiz-actions');
-      check = el('button', 'btn btn-primary btn-small quiz-check', 'Ellenőrzés');
-      check.type = 'button';
-      check.disabled = true;
-      actions.appendChild(check);
-      card.appendChild(actions);
-    }
 
     var feedback = el('p', 'feedback');
     feedback.hidden = true;
     feedback.setAttribute('aria-live', 'polite');
     card.appendChild(feedback);
 
-    var given = quiz.answered[q.id];
-    if (given) {
-      applyQuizAnswer(q, buttons, check, feedback, given.selected);
-    }
-    return card;
-  }
+    var lablec = el('div', 'kv-lablec');
+    lablec.appendChild(el('span', 'kv-szabaly', q.type === 'multi' ? '1 kérdés = több helyes válasz' : '1 kérdés = 1 helyes válasz'));
+    var check = el('button', 'btn btn-primary quiz-check', 'Ellenőrzés');
+    check.type = 'button';
+    check.disabled = quiz.selected.length === 0;
+    lablec.appendChild(check);
+    card.appendChild(lablec);
 
-  function renderQuiz() {
-    var items = quizByTopic();
-    var visible = items.slice(0, quiz.visible);
     quizList.textContent = '';
-
-    Array.prototype.forEach.call(quizFilters.children, function (btn) {
-      btn.setAttribute('aria-pressed', btn.getAttribute('data-topic') === quiz.topic ? 'true' : 'false');
-    });
-
-    visible.forEach(function (q) {
-      quizList.appendChild(buildQuizCard(q, quizData.questions.indexOf(q)));
-    });
-
-    updateQuizProgress();
-
-    if (quizMore) {
-      var remaining = items.length - visible.length;
-      quizMore.hidden = remaining <= 0;
-      quizMore.textContent = remaining > 0 ? 'További kérdések (' + remaining + ')' : 'További kérdések';
-    }
+    quizList.appendChild(card);
   }
 
-  function applyQuizAnswer(q, buttons, check, feedback, selected) {
-    var wasHidden = feedback.hidden;
+  function kvizJelek(buttons) {
+    buttons.forEach(function (btn, i) {
+      var on = quiz.selected.indexOf(i) !== -1;
+      btn.classList.toggle('is-selected', on);
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var jel = btn.querySelector('.option-jel');
+      if (jel) { jel.textContent = on ? '✓ Kiválasztva' : ''; }
+    });
+  }
+
+  function kvizErtekel(card, q, buttons, checkBtn) {
+    var selected = quiz.selected.slice();
+    var ok = selected.length === q.correct.length && selected.every(function (i) {
+      return q.correct.indexOf(i) !== -1;
+    });
+    quiz.checked = true;
+    quiz.results.push({ ok: ok, topic: q.topic, id: q.id });
+    var utolso = quiz.index === quiz.items.length - 1;
+    if (utolso) { quiz.endedAt = Date.now(); }
+
     buttons.forEach(function (btn, idx) {
       var picked = selected.indexOf(idx) !== -1;
       var isCorrect = q.correct.indexOf(idx) !== -1;
       btn.disabled = true;
       btn.classList.remove('is-selected');
       btn.setAttribute('aria-pressed', picked ? 'true' : 'false');
-      if (isCorrect) { btn.classList.add('is-correct'); }
-      if (picked && !isCorrect) { btn.classList.add('is-wrong'); }
+      var jel = btn.querySelector('.option-jel');
+      if (isCorrect) {
+        btn.classList.add('is-correct');
+        if (jel) { jel.textContent = '✓ Helyes'; }
+      } else if (picked) {
+        btn.classList.add('is-wrong');
+        if (jel) { jel.textContent = '✗ Hibás'; }
+      } else if (jel) {
+        jel.textContent = '';
+      }
     });
-    if (check) { check.hidden = true; }
 
-    var ok = selected.length === q.correct.length && selected.every(function (i) {
-      return q.correct.indexOf(i) !== -1;
-    });
-
+    var feedback = card.querySelector('.feedback');
     feedback.hidden = false;
     feedback.classList.toggle('is-good', ok);
     feedback.classList.toggle('is-bad', !ok);
     feedback.textContent = '';
-
     var lead = document.createElement('strong');
     lead.textContent = ok
       ? '✓ Helyes! '
-      : 'Nem talált. A helyes válasz' + (q.correct.length > 1 ? 'ok: ' : ': ') + lettersOf(q.correct) + '. ';
+      : '✗ Nem talált. A helyes válasz' + (q.correct.length > 1 ? 'ok: ' : ': ') + lettersOf(q.correct) + '. ';
     feedback.appendChild(lead);
     feedback.appendChild(document.createTextNode(q.explain));
-    /* E csomag: a magyarázat ugyanabban a kártyában, a helyén nő ki. */
-    if (wasHidden && window.pitonNyit) { window.pitonNyit(feedback); }
-    return ok;
+    if (window.pitonNyit) { window.pitonNyit(feedback); }
+    if (ok && window.pitonPulz) { window.pitonPulz(feedback); }
+
+    checkBtn.textContent = utolso ? 'Eredmény megtekintése →' : 'Következő kérdés →';
+    checkBtn.disabled = false;
   }
 
-  function finishQuizAnswer(q, card, buttons, selected) {
-    var check = card.querySelector('.quiz-check');
-    var feedback = card.querySelector('.feedback');
-    var ok = applyQuizAnswer(q, buttons, check, feedback, selected);
-    if (ok && window.pitonPulz) { window.pitonPulz(feedback); }
-    quiz.answered[q.id] = {
-      selected: selected.slice(),
-      correct: selected.length === q.correct.length && selected.every(function (i) {
-        return q.correct.indexOf(i) !== -1;
-      })
-    };
-    updateQuizProgress();
+  function kvizKovetkezo() {
+    quiz.index += 1;
+    quiz.selected = [];
+    quiz.checked = false;
+    kvizRajzol();
+    var card = quizList.querySelector('.kv-kartya');
+    if (card) { kvizLathato(card); }
+  }
+
+  function kvizOsszegzes() {
+    var osszes = quiz.items.length;
+    var helyes = quiz.results.filter(function (r) { return r.ok; }).length;
+    var temaNev = quiz.topic === 'all' ? 'Vegyes' : quiz.topic;
+    var ido = kvizIdo((quiz.endedAt || Date.now()) - quiz.startedAt);
+    kvizFolyamat(osszes, osszes, temaNev);
+
+    var card = el('article', 'quiz-card kv-kartya kv-osszegzes');
+    var meta = el('div', 'quiz-meta');
+    meta.appendChild(el('span', 'quiz-kind', 'Kör vége'));
+    meta.appendChild(el('span', 'quiz-kind kv-tema-cimke', temaNev));
+    card.appendChild(meta);
+    card.appendChild(el('h3', 'kv-osszeg-cim', 'Az eredményed'));
+
+    var pont = el('p', 'kv-pontszam');
+    pont.setAttribute('aria-label', helyes + ' / ' + osszes + ' helyes válasz');
+    var ertek = el('b', 'kv-pont-ertek', '0');
+    pont.appendChild(ertek);
+    pont.appendChild(document.createTextNode(' / ' + osszes + ' helyes'));
+    card.appendChild(pont);
+    card.appendChild(el('p', 'kv-osszeg-meta', 'Témakör: ' + temaNev + ' · Idő: ' + ido));
+
+    var temak = [];
+    quiz.results.forEach(function (r) {
+      var t = temak.filter(function (x) { return x.tema === r.topic; })[0];
+      if (!t) { t = { tema: r.topic, jo: 0, db: 0 }; temak.push(t); }
+      t.db += 1;
+      if (r.ok) { t.jo += 1; }
+    });
+    var lista = el('ul', 'kv-temak');
+    lista.setAttribute('aria-label', 'Témakörönkénti eredmény');
+    temak.forEach(function (t) {
+      var li = el('li', 'kv-tema-sor');
+      li.appendChild(el('span', 'kv-tema-sor-nev', t.tema));
+      li.appendChild(el('span', 'kv-tema-sor-ertek' + (t.jo === t.db ? ' is-mind' : ''), t.jo + ' / ' + t.db + ' helyes'));
+      lista.appendChild(li);
+    });
+    card.appendChild(lista);
+
+    var akciok = el('div', 'kv-osszeg-akciok');
+    var uj = el('button', 'btn btn-primary', 'Új kör indítása');
+    uj.type = 'button';
+    uj.setAttribute('data-kv-uj', '');
+    akciok.appendChild(uj);
+    card.appendChild(akciok);
+
+    quizList.textContent = '';
+    quizList.appendChild(card);
+    kvizLathato(card);
+
+    /* Pontszám-gördülés: 0-tól a helyes válaszok számáig; csökkentett mozgásnál azonnal. */
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || !helyes || typeof requestAnimationFrame !== 'function') {
+      ertek.textContent = String(helyes);
+      return;
+    }
+    var t0 = null;
+    var idotartam = 600;
+    function lep(ts) {
+      if (t0 === null) { t0 = ts; }
+      var p = Math.min(1, (ts - t0) / idotartam);
+      var lassit = 1 - Math.pow(1 - p, 3);
+      ertek.textContent = String(Math.round(helyes * lassit));
+      if (p < 1) { requestAnimationFrame(lep); } else { ertek.textContent = String(helyes); }
+    }
+    ertek.textContent = '0';
+    requestAnimationFrame(lep);
   }
 
   function onQuizClick(event) {
     if (!event.target || !event.target.closest) { return; }
-    var card = event.target.closest('.quiz-item');
-    if (!card) { return; }
-    var q = findQuestion(card.getAttribute('data-qid'));
-    if (!q || quiz.answered[q.id]) { return; }
-    var buttons = Array.prototype.slice.call(card.querySelectorAll('.option'));
-
-    var option = event.target.closest('.option');
-    if (option) {
-      var idx = parseInt(option.getAttribute('data-index'), 10);
-      if (q.type === 'single') {
-        finishQuizAnswer(q, card, buttons, [idx]);
-        return;
-      }
-      if (option.disabled) { return; }
-      var on = option.classList.toggle('is-selected');
-      option.setAttribute('aria-pressed', on ? 'true' : 'false');
-      var check = card.querySelector('.quiz-check');
-      var chosen = buttons.filter(function (b) { return b.classList.contains('is-selected'); });
-      if (check) { check.disabled = chosen.length === 0; }
+    if (event.target.closest('[data-kv-uj]')) { kvizIndit(true); return; }
+    var card = event.target.closest('.kv-kartya');
+    if (!card || !quiz) { return; }
+    var checkBtn = card.querySelector('.quiz-check');
+    if (event.target.closest('.quiz-check')) {
+      if (!checkBtn) { return; }
+      if (quiz.checked) { kvizKovetkezo(); }
+      else if (quiz.selected.length) { kvizErtekel(card, quiz.items[quiz.index], Array.prototype.slice.call(card.querySelectorAll('.option')), checkBtn); }
       return;
     }
-
-    var checkBtn = event.target.closest('.quiz-check');
-    if (checkBtn) {
-      var selected = [];
-      buttons.forEach(function (b, i) {
-        if (b.classList.contains('is-selected')) { selected.push(i); }
-      });
-      if (selected.length) { finishQuizAnswer(q, card, buttons, selected); }
+    if (quiz.checked) { return; }
+    var option = event.target.closest('.option');
+    if (!option) { return; }
+    var q = quiz.items[quiz.index];
+    if (!q) { return; }
+    var idx = parseInt(option.getAttribute('data-index'), 10);
+    if (q.type === 'single') {
+      quiz.selected = [idx];
+    } else {
+      var pos = quiz.selected.indexOf(idx);
+      if (pos === -1) { quiz.selected.push(idx); } else { quiz.selected.splice(pos, 1); }
+      quiz.selected.sort(function (a, b) { return a - b; });
     }
+    kvizJelek(Array.prototype.slice.call(card.querySelectorAll('.option')));
+    if (checkBtn) { checkBtn.disabled = quiz.selected.length === 0; }
   }
 
   /* ---------- Példatár ---------- */
