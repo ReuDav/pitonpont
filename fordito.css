@@ -36,7 +36,7 @@
 
 .site-nav > a[aria-current="page"] {
   background: var(--surface-alt);
-  color: var(--blue);
+  color: var(--blue-ink);
 }
 
 /* ---------- Szerkesztő ---------- */
@@ -421,7 +421,7 @@
   font-size: .78rem;
   font-weight: 800;
   letter-spacing: .04em;
-  text-transform: uppercase;
+ 
   color: var(--muted);
 }
 .fd-vars-wrap { max-height: 240px; overflow: auto; border: 1px solid var(--border); border-radius: var(--radius-sm); }

@@ -7,7 +7,7 @@
 
 .site-nav > a[aria-current="page"] {
   background: var(--surface-alt);
-  color: var(--blue);
+  color: var(--blue-ink);
 }
 
 /* ---------- Hero: szintek létrája ---------- */
@@ -100,7 +100,7 @@
   font-size: .74rem;
   font-weight: 700;
   letter-spacing: .06em;
-  text-transform: uppercase;
+ 
   color: var(--muted);
 }
 .ch-file-box + .ch-file-box { margin-top: 10px; }

@@ -2,7 +2,7 @@
    Hálózat először (hogy a frissítések azonnal megjöjjenek), gyorsítótár tartalék.
    A Pyodide motor és az adatfájlok nagyok: ezek cache-first módon tárolódnak. */
 'use strict';
-var CACHE = 'pitonpont-v7';
+var CACHE = 'pitonpont-v8';
 var SHELL = [
   './', 'index.html', 'tanul.html', 'leckek.html', 'erettsegi.html', 'ismetles.html', 'felmeres.html',
   'debugger.html', 'tanul.html', 'projektek.html', 'galeria.html', 'tanar.html', 'tutor.html', 'oklevel.html',
