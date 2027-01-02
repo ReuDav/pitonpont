@@ -98,16 +98,8 @@
 
     function gorul(dt) {
       var veg = Number(dt.getAttribute('data-szam')) || 0;
-      var start = null;
-      var idotartam = 900;
-      function lepes(ido) {
-        if (start === null) { start = ido; }
-        var t = Math.min(1, (ido - start) / idotartam);
-        var lassitott = 1 - Math.pow(1 - t, 3);
-        dt.textContent = String(Math.round(veg * lassitott));
-        if (t < 1) { window.requestAnimationFrame(lepes); } else { dt.textContent = String(veg); }
-      }
-      window.requestAnimationFrame(lepes);
+      if (window.pitonSzam) { window.pitonSzam(dt, veg, { ido: 900 }); return; }
+      dt.textContent = String(veg);
     }
 
     var megfigyelo = new IntersectionObserver(function (bejegyzesek) {
@@ -450,22 +442,7 @@
     kvizLathato(card);
 
     /* Pontszám-gördülés: 0-tól a helyes válaszok számáig; csökkentett mozgásnál azonnal. */
-    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || !helyes || typeof requestAnimationFrame !== 'function') {
-      ertek.textContent = String(helyes);
-      return;
-    }
-    var t0 = null;
-    var idotartam = 600;
-    function lep(ts) {
-      if (t0 === null) { t0 = ts; }
-      var p = Math.min(1, (ts - t0) / idotartam);
-      var lassit = 1 - Math.pow(1 - p, 3);
-      ertek.textContent = String(Math.round(helyes * lassit));
-      if (p < 1) { requestAnimationFrame(lep); } else { ertek.textContent = String(helyes); }
-    }
-    ertek.textContent = '0';
-    requestAnimationFrame(lep);
+    if (window.pitonSzam) { window.pitonSzam(ertek, helyes, { ido: 600 }); } else { ertek.textContent = String(helyes); }
   }
 
   function onQuizClick(event) {

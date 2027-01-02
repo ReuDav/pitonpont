@@ -770,6 +770,16 @@
     var ellenorizGomb = UI.btn('✓ Ellenőrzés', 'btn btn-primary btn-nagy akcio-ellenoriz');
     ellenorizGomb.type = 'button';
     ellenorizGomb.id = 'lecke-ellenoriz';
+    /* R8: ring → pipa/kereszt állapotjel a gombon (ugyanaz az elem morphol). */
+    function gombJel(gomb) {
+      var jel = document.createElement('span');
+      jel.className = 'gomb-jel';
+      jel.setAttribute('aria-hidden', 'true');
+      jel.innerHTML = '<svg viewBox="0 0 24 24" focusable="false"><circle class="gj-gyuru" cx="12" cy="12" r="9"/><path class="gj-pipa" d="M7.5 12.6l3 3 6.2-7.2"/><path class="gj-x" d="M8 8l8 8M16 8l-8 8"/></svg>';
+      gomb.appendChild(jel);
+    }
+    gombJel(futtGomb);
+    gombJel(ellenorizGomb);
     gombSor.appendChild(futtGomb);
     gombSor.appendChild(ellenorizGomb);
     gombSor.appendChild(el('span', 'apro akcio-mell', 'Futtatás: kipróbál · Ellenőrzés: értékel'));
@@ -778,10 +788,13 @@
 
     /* Gomb-állapot: azonnali letiltás, a pörgő jelzés csak 300 ms után jelenik meg. */
     var lassuIdozit = {};
-    function gombAllapot(gomb, aktiv) {
+    var eredmenyIdozit = {};
+    function gombAllapot(gomb, aktiv, eredmeny) {
       gomb.disabled = aktiv;
       gomb.classList.toggle('is-fut', aktiv);
+      clearTimeout(eredmenyIdozit[gomb.id]);
       if (aktiv) {
+        gomb.classList.remove('is-kesz', 'is-hiba');
         clearTimeout(lassuIdozit[gomb.id]);
         lassuIdozit[gomb.id] = setTimeout(function () {
           if (gomb.classList.contains('is-fut')) { gomb.classList.add('is-lassu'); }
@@ -789,6 +802,12 @@
       } else {
         clearTimeout(lassuIdozit[gomb.id]);
         gomb.classList.remove('is-lassu');
+        if (eredmeny === 'kesz' || eredmeny === 'hiba') {
+          gomb.classList.remove('is-kesz', 'is-hiba');
+          void gomb.offsetWidth;
+          gomb.classList.add(eredmeny === 'kesz' ? 'is-kesz' : 'is-hiba');
+          eredmenyIdozit[gomb.id] = setTimeout(function () { gomb.classList.remove('is-kesz', 'is-hiba'); }, 1100);
+        }
       }
     }
 
@@ -882,7 +901,7 @@
       kimenetDoboz.appendChild(el('p', 'apro', 'Fut… (első alkalommal a Python betöltése 2–5 másodperc lehet)'));
       allapotChip.hidden = true;
       window.PitonFut.run(editor.ertek(), bemenet.value, { idokorlat: 3 }).then(function (r) {
-        gombAllapot(futtGomb, false);
+        gombAllapot(futtGomb, false, r.error ? 'hiba' : 'kesz');
         if (r.error) {
           mukoS.hiba = r.error;
           kimenetDoboz.textContent = '';
@@ -896,7 +915,7 @@
           zonaValt('kimenet');
         }
       }).catch(function (hiba) {
-        gombAllapot(futtGomb, false);
+        gombAllapot(futtGomb, false, 'hiba');
         kimenetDoboz.textContent = '';
         kimenetDoboz.appendChild(el('p', 'hibajelzes', 'A Python motor most nem érhető el: ' + ((hiba && hiba.message) || 'ismeretlen hiba')));
         zonaValt('kimenet');
@@ -915,9 +934,9 @@
       var kod = editor.ertek();
       lAllapot.kod = kod;
       window.PitonFut.tests(kod, tesztek, { idokorlat: 2, osszIdo: 6 }).then(function (eredmenyek) {
-        gombAllapot(ellenorizGomb, false);
-        gombAllapot(futtGomb, false);
         var ertek = E.ertekel(tesztek, eredmenyek);
+        gombAllapot(ellenorizGomb, false, ertek.sikeres ? 'kesz' : 'hiba');
+        gombAllapot(futtGomb, false);
         var hibak = [];
         var elsoHiba = null;
         eredmenyek.forEach(function (r) { if (r.hiba) { hibak.push(r.hiba.type); if (!elsoHiba) { elsoHiba = r.hiba; } } });
@@ -975,7 +994,7 @@
           eredmenyDoboz.appendChild(tipp);
         }
       }).catch(function (hiba) {
-        gombAllapot(ellenorizGomb, false);
+        gombAllapot(ellenorizGomb, false, 'hiba');
         gombAllapot(futtGomb, false);
         eredmenyDoboz.textContent = '';
         eredmenyDoboz.appendChild(el('p', 'hibajelzes', 'A Python motor most nem érhető el: ' + ((hiba && hiba.message) || 'ismeretlen hiba') + ' Próbáld újra kicsit később.'));

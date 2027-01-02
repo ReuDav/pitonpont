@@ -338,7 +338,7 @@ html[data-theme="dark"] .lecke-lepesek .lepes-stepper button[aria-current="step"
 .lepes-akcio-sav .btn { transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), border-color 120ms var(--ease-out), opacity 120ms var(--ease-out), transform 200ms var(--ease-out); }
 .lepes-akcio-sav .btn.is-fut { cursor: progress; }
 @keyframes lep-porked { to { transform: rotate(360deg); } }
-.lepes-akcio-sav .btn.is-lassu::after { content: ""; display: inline-block; width: 14px; height: 14px; margin-left: 6px; border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: lep-porked .7s linear infinite; vertical-align: -2px; }
+/* R8: a pörgő gyűrű és a pipa/kereszt ugyanazon a helyen morphol (lásd a gomb-jel szabályt lent). */
 
 /* Szerkesztő: aktuális sor, zárójelpár, fejléc-állapotok, kód-segítő gombsor */
 .ks-fejlec-bal { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 2px 10px; min-width: 0; }
@@ -385,7 +385,68 @@ html[data-theme="dark"] .lecke-lepesek .lepes-stepper button[aria-current="step"
   .ks-fejlec .ks-mentve { flex-basis: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .lepes-akcio-sav .btn.is-lassu::after { animation: none; border-right-color: currentColor; }
+  .gomb-jel circle { animation: none; stroke-dashoffset: 19; }
+}
+
+/* ---------- R8 csomag: kódírás mikrointerakciói ----------
+   Futtatás / Ellenőrzés: gyűrű (töltés) → pipa (siker) vagy kereszt (hiba)
+   ugyanazon a gombon, 18 px-es jelben; a szem nem veszíti el a gombot. */
+.gomb-jel { display: none; flex: none; width: 18px; height: 18px; margin-left: 2px; }
+.btn.is-fut .gomb-jel,
+.btn.is-kesz .gomb-jel,
+.btn.is-hiba .gomb-jel { display: inline-flex; align-items: center; justify-content: center; }
+.gomb-jel svg { width: 18px; height: 18px; overflow: visible; }
+.gomb-jel .gj-gyuru,
+.gomb-jel .gj-pipa,
+.gomb-jel .gj-x {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.gomb-jel .gj-gyuru {
+  stroke-dasharray: 57;
+  stroke-dashoffset: 57;
+  opacity: 0;
+  transform-origin: 12px 12px;
+  transition: opacity var(--t-fast, 120ms) var(--ease-out, ease);
+}
+/* A 300 ms késleltetett gyűrű csak töltés közben látszik és forog. */
+.btn.is-fut.is-lassu .gomb-jel .gj-gyuru {
+  opacity: 1;
+  stroke-dashoffset: 19;
+  animation: lep-porked .8s linear infinite;
+}
+.gomb-jel .gj-pipa,
+.gomb-jel .gj-x {
+  stroke-dasharray: 20;
+  stroke-dashoffset: 20;
+  opacity: 0;
+}
+.btn.is-kesz .gomb-jel .gj-gyuru,
+.btn.is-hiba .gomb-jel .gj-gyuru { opacity: 0; }
+.btn.is-kesz .gomb-jel .gj-pipa,
+.btn.is-hiba .gomb-jel .gj-x {
+  opacity: 1;
+  animation: gj-rajzol 240ms var(--ease-out, ease) forwards;
+}
+@keyframes gj-rajzol {
+  to { stroke-dashoffset: 0; }
+}
+/* A kész/hibás állapot finom gyűrűje a gomb körül (egyszeri, nem pulzál). */
+.btn.is-kesz { box-shadow: inset 0 0 0 1.5px var(--ok); }
+.btn.is-hiba { box-shadow: inset 0 0 0 1.5px var(--bad); }
+
+/* Másolás visszajelzés: „Kód másolása” → „Másolva” elmosásos crossfade-del. */
+.kod-doboz .kod-gombok .btn.is-copied,
+.btn.is-copied {
+  animation: piton-blur-be var(--t-base, 200ms) var(--ease-out, ease) 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn.is-kesz .gomb-jel .gj-pipa,
+  .btn.is-hiba .gomb-jel .gj-x { animation: none; stroke-dashoffset: 0; }
+  .btn.is-copied { animation: none; }
 }
 @media (max-width: 700px) {
   /* A lecke kódzónájában a ragadós sáv adja a Futtatást, a fejlécben nem kell duplán. */

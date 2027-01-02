@@ -86,6 +86,11 @@
   --dur-slow: 320ms;
   --ease-out: cubic-bezier(.2, .7, .2, 1);
   --ease-in: cubic-bezier(.4, 0, 1, 1);
+  /* Rövid aliasok (R8) */
+  --t-fast: var(--dur-fast);
+  --t-base: var(--dur-base);
+  --t-slow: var(--dur-slow);
+  --ease: var(--ease-out);
 }
 
 *,
@@ -2123,4 +2128,62 @@ html.kereses-nyitva { overflow: hidden; }
   .snippet { padding: 18px 16px; }
   .snippet-lablec .snippet-try { flex: 1 1 100%; }
   .snippet-lablec .copy-btn { flex: 1 1 auto; justify-content: center; }
+}
+
+/* =========================================================
+   R8 csomag: mikrointerakciók
+   Odometer (csak a változó számjegyek gördülnek), másolás
+   elmosásos visszajelzése, hiba shake egyszer, siker pulse
+   egyszer. Minden transform/opacity; reduced-motion: azonnal.
+   ========================================================= */
+
+/* Odometer */
+.psz { display: inline-block; font-variant-numeric: tabular-nums; }
+.psz-jegy {
+  position: relative;
+  display: inline-block;
+  height: 1.18em;
+  line-height: 1.18em;
+  overflow: hidden;
+  vertical-align: bottom;
+  font-variant-numeric: tabular-nums;
+}
+.psz-szam {
+  display: block;
+  height: 1.18em;
+  transition: transform var(--psz-ido, 700ms) var(--ease-out);
+  transition-delay: var(--psz-k, 0ms);
+}
+.psz-regi::before { content: attr(data-psz-regi); display: block; }
+.psz-uj { position: absolute; left: 0; top: 0; transform: translateY(115%); }
+.psz-jegy.is-gorul .psz-uj { transform: translateY(0); }
+.psz-jegy.is-gorul .psz-regi { transform: translateY(-115%); }
+
+/* Másolás: „Másolva” elmosásos crossfade-del jelenik meg */
+@keyframes piton-blur-be {
+  from { filter: blur(4px); opacity: .35; }
+  to { filter: blur(0); opacity: 1; }
+}
+.copy-btn.is-copied {
+  animation: piton-blur-be var(--dur-base) var(--ease-out) 1;
+}
+
+/* Hiba: rövid, egyszeri shake – nem rugós, nem büntet */
+@keyframes piton-raz {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-4px); }
+  40% { transform: translateX(4px); }
+  60% { transform: translateX(-3px); }
+  80% { transform: translateX(2px); }
+}
+.hiba-doboz { animation: piton-raz 260ms var(--ease-out) 1; }
+
+/* Siker: egyszeri pulse-to-confirm a tesztek eredményén */
+.tesztek-doboz > .siker { animation: piton-pulz var(--dur-base) var(--ease-out) 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .psz-szam { transition: none; }
+  .copy-btn.is-copied,
+  .hiba-doboz,
+  .tesztek-doboz > .siker { animation: none; }
 }
