@@ -219,7 +219,24 @@
     lista.setAttribute('aria-label', 'Találatok');
     panel.appendChild(lista);
 
-    var lable = elem('p', 'kereses-lable', '↑ ↓ választás · Enter megnyitás · Esc bezárás');
+    var lable = elem('div', 'kereses-lable');
+    lable.setAttribute('aria-label', 'Billentyűparancsok');
+    [
+      [['↑', '↓'], 'választás'],
+      [['Enter'], 'megnyitás'],
+      [['Tab'], 'linkek között'],
+      [['Esc'], 'zárás'],
+      [['Ctrl', 'K'], 'nyitás'],
+      [['/'], 'nyitás az oldalon']
+    ].forEach(function (par) {
+      var span = elem('span', 'kl-par');
+      par[0].forEach(function (gomb, i) {
+        if (i > 0) { span.appendChild(document.createTextNode(' ')); }
+        span.appendChild(elem('kbd', '', gomb));
+      });
+      span.appendChild(document.createTextNode(' ' + par[1]));
+      lable.appendChild(span);
+    });
     panel.appendChild(lable);
     dialog.appendChild(panel);
     document.body.appendChild(dialog);
@@ -275,13 +292,49 @@
     input.setAttribute('aria-activedescendant', a.id);
   }
 
-  function talalatLink(adat, index) {
+  /* Keresés kiemelése: a normalizált szövegben megkeresi a találatot
+     (ékezet nélkül is), és az eredeti szövegben <mark>-kal jelöli. */
+  function normalTerkeppel(szoveg) {
+    var eredeti = String(szoveg || '');
+    var normalizalt = '';
+    var terkep = [];
+    for (var i = 0; i < eredeti.length; i++) {
+      var n = normal(eredeti.charAt(i));
+      for (var j = 0; j < n.length; j++) { normalizalt += n.charAt(j); terkep.push(i); }
+    }
+    return { szoveg: normalizalt, terkep: terkep, eredeti: eredeti };
+  }
+
+  function jeloltSzoveg(szoveg, q) {
+    var frag = document.createDocumentFragment();
+    var eredeti = String(szoveg || '');
+    if (!q) { frag.appendChild(document.createTextNode(eredeti)); return frag; }
+    var t = normalTerkeppel(eredeti);
+    var from = 0;
+    while (from <= t.szoveg.length - q.length) {
+      var idx = t.szoveg.indexOf(q, from);
+      if (idx === -1) { break; }
+      var startEredeti = t.terkep[idx];
+      var vegEredeti = t.terkep[idx + q.length - 1] + 1;
+      if (startEredeti > from) { frag.appendChild(document.createTextNode(eredeti.slice(from, startEredeti))); }
+      var mark = elem('mark', 'kt-jel', eredeti.slice(startEredeti, vegEredeti));
+      frag.appendChild(mark);
+      from = vegEredeti;
+      if (q.length === 0) { break; }
+    }
+    if (from < eredeti.length) { frag.appendChild(document.createTextNode(eredeti.slice(from))); }
+    return frag;
+  }
+
+  function talalatLink(adat, index, q) {
     var a = elem('a', 'kereses-talalat');
     a.href = adat.u;
     a.id = 'kereses-talalat-' + index;
     a.setAttribute('role', 'option');
-    var cim = elem('span', 'kt-cim', adat.t);
-    var le = elem('span', 'kt-le', adat.d || '');
+    var cim = elem('span', 'kt-cim');
+    cim.appendChild(jeloltSzoveg(adat.t, q));
+    var le = elem('span', 'kt-le');
+    le.appendChild(jeloltSzoveg(adat.d || '', q));
     a.appendChild(cim);
     a.appendChild(le);
     a.addEventListener('click', function () { keresesBezar(); });
@@ -334,7 +387,7 @@
         lista.appendChild(elem('p', 'kereses-csoport', KATEGORIA[a.k] || 'Találatok'));
         utolsoK = a.k;
       }
-      lista.appendChild(talalatLink(a, i));
+      lista.appendChild(talalatLink(a, i, q));
     });
   }
 
